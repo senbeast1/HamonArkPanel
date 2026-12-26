@@ -10,7 +10,7 @@
   <style>
     :root {
       --bg: #070b14;
-      --card: rgba(15, 23, 42, 0.8);
+      --card: rgba(15, 23, 42, 0.82);
       --card-border: rgba(148, 163, 184, 0.18);
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -34,10 +34,10 @@
     }
     body::before { background: var(--red); top: -80px; left: -80px; }
     body::after { background: var(--cyan); bottom: -80px; right: -80px; }
-    .app { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 14px 14px calc(94px + var(--safe-bottom)); }
+    .app { position: relative; z-index: 1; max-width: 580px; margin: 0 auto; padding: 14px 14px calc(94px + var(--safe-bottom)); }
     .header {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(7, 11, 20, 0.9); backdrop-filter: blur(16px);
+      background: rgba(7, 11, 20, 0.92); backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--card-border);
       padding: 12px 14px; margin: -14px -14px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -48,41 +48,46 @@
     .sub { font-size: 12px; color: var(--muted); }
     .hdr-actions { display: flex; gap: 8px; }
     .btn {
-      border: 1px solid var(--card-border); background: rgba(30, 41, 59, 0.85);
-      color: var(--text); border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--card-border); background: rgba(30, 41, 59, 0.9);
+      color: var(--text); border-radius: 11px; padding: 8px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+      white-space: nowrap;
     }
     .btn.primary { background: var(--cyan); color: #04101d; border-color: transparent; }
     .btn.danger { background: var(--red); color: #fff; border-color: transparent; }
     .btn.warn { background: rgba(245, 158, 11, 0.18); color: #fde68a; border-color: rgba(245, 158, 11, 0.4); }
+    .btn.mini { padding: 7px 10px; font-size: 11px; }
     .card {
       background: var(--card); border: 1px solid var(--card-border);
       border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
     }
     .card h3 { margin: 0 0 10px; font-size: 14px; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .field { margin-bottom: 10px; }
+    .field { margin-bottom: 11px; }
     .field:last-child { margin-bottom: 0; }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .input-row { display: grid; grid-template-columns: 1fr auto; gap: 7px; align-items: center; }
+    .input-row.secret { grid-template-columns: 1fr auto auto; }
     input, textarea, select {
-      width: 100%; background: rgba(2, 6, 23, 0.78); color: var(--text);
+      width: 100%; background: rgba(2, 6, 23, 0.8); color: var(--text);
       border: 1px solid var(--card-border); border-radius: 11px; padding: 10px 11px; font-size: 13px;
     }
-    textarea { min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    textarea { min-height: 120px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .toggle {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 12px; border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 8px;
-      background: rgba(2, 6, 23, 0.48); font-size: 13px;
+      background: rgba(2, 6, 23, 0.5); font-size: 13px;
     }
-    .toggle input { width: auto; transform: scale(1.2); }
+    .toggle-right { display: flex; align-items: center; gap: 8px; }
+    .toggle input[type="checkbox"] { width: auto; transform: scale(1.2); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .stat { background: rgba(2, 6, 23, 0.62); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat { background: rgba(2, 6, 23, 0.65); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px; text-align: center; }
     .stat b { display: block; font-size: 16px; }
     .stat span { font-size: 11px; color: var(--muted); }
     .tab { display: none; }
     .tab.active { display: block; }
     .nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
-      background: rgba(7, 11, 20, 0.94); backdrop-filter: blur(18px);
+      background: rgba(7, 11, 20, 0.95); backdrop-filter: blur(18px);
       border-top: 1px solid var(--card-border);
       display: grid; grid-template-columns: repeat(5, 1fr);
       padding: 6px 6px calc(6px + var(--safe-bottom));
@@ -131,37 +136,81 @@
 
       <div class="card">
         <h3>Base Settings</h3>
-        <div class="field"><label>Server name</label><input id="serverName" placeholder="Enter server name" /></div>
-        <div class="field"><label>Description</label><input id="serverDescription" placeholder="Enter description" /></div>
-        <div class="field"><label>Welcome message</label><input id="welcomeMessage" placeholder="Enter welcome message" /></div>
-        <div class="field"><label>Welcome title</label><input id="welcomeTitle" placeholder="Enter welcome title" /></div>
-        <div class="toggle"><span>Enable PvP Dungeons</span><input id="enablePvpDungeons" type="checkbox" /></div>
-        <div class="field"><label>Server Information URL</label><input id="serverInfoUrl" placeholder="https://..." /></div>
+        <div class="field">
+          <label>Server name</label>
+          <div class="input-row"><input id="serverName" data-api="server-name" placeholder="Enter server name" /><button class="btn mini primary" onclick="saveOne('serverName')">Save</button></div>
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <div class="input-row"><input id="serverDescription" data-api="server-description" placeholder="Enter description" /><button class="btn mini primary" onclick="saveOne('serverDescription')">Save</button></div>
+        </div>
+        <div class="field">
+          <label>Welcome message</label>
+          <div class="input-row"><input id="welcomeMessage" data-api="motd" placeholder="Enter welcome message" /><button class="btn mini primary" onclick="saveOne('welcomeMessage')">Save</button></div>
+        </div>
+        <div class="field">
+          <label>Welcome title</label>
+          <div class="input-row"><input id="welcomeTitle" data-api="welcome-title" placeholder="Enter welcome title" /><button class="btn mini primary" onclick="saveOne('welcomeTitle')">Save</button></div>
+        </div>
+        <div class="toggle">
+          <span>Enable PvP Dungeons</span>
+          <div class="toggle-right"><input id="enablePvpDungeons" data-api="enable-pvp-dungeons" type="checkbox" /><button class="btn mini primary" onclick="saveOne('enablePvpDungeons')">Save</button></div>
+        </div>
+        <div class="field">
+          <label>Server Information URL</label>
+          <div class="input-row"><input id="serverInfoUrl" data-api="server-info-url" placeholder="https://..." /><button class="btn mini primary" onclick="saveOne('serverInfoUrl')">Save</button></div>
+        </div>
         <div class="field">
           <label>Server Region</label>
-          <select id="serverRegion">
-            <option value="">Select region</option>
-            <option value="EU">EU</option>
-            <option value="NA">NA</option>
-            <option value="AP">AP</option>
-          </select>
+          <div class="input-row">
+            <select id="serverRegion" data-api="region">
+              <option value="">Select region</option><option value="EU">EU</option><option value="NA">NA</option><option value="AP">AP</option>
+            </select>
+            <button class="btn mini primary" onclick="saveOne('serverRegion')">Save</button>
+          </div>
         </div>
-        <div class="field"><label>Server password</label><input id="serverPassword" type="password" placeholder="Leave blank for public" /></div>
-        <div class="field"><label>Admin password</label><input id="adminPassword" type="password" placeholder="Enter admin password" /></div>
+        <div class="field">
+          <label>Server password (shown)</label>
+          <div class="input-row secret">
+            <input id="serverPassword" data-api="server-password" type="text" placeholder="Leave blank for public" />
+            <button class="btn mini" onclick="toggleSecret('serverPassword', this)">Hide</button>
+            <button class="btn mini primary" onclick="saveOne('serverPassword')">Save</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Admin password (shown)</label>
+          <div class="input-row secret">
+            <input id="adminPassword" data-api="admin-password" type="text" placeholder="Enter admin password" />
+            <button class="btn mini" onclick="toggleSecret('adminPassword', this)">Hide</button>
+            <button class="btn mini primary" onclick="saveOne('adminPassword')">Save</button>
+          </div>
+        </div>
         <div class="field">
           <label>Primal Pass Only Slots</label>
-          <select id="primalPassSlots">
-            <option value="">Default / Unset</option>
-            <option value="Deactivated">Deactivated</option>
-            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
-            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
-          </select>
+          <div class="input-row">
+            <select id="primalPassSlots" data-api="primal-pass-slots">
+              <option value="">Default / Unset</option><option value="Deactivated">Deactivated</option>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+            </select>
+            <button class="btn mini primary" onclick="saveOne('primalPassSlots')">Save</button>
+          </div>
         </div>
-        <div class="field"><label>Server Transfer Secret</label><input id="serverTransferSecret" type="password" placeholder="Enter transfer secret" /></div>
-        <div class="field"><label>Cluster ID</label><input id="clusterId" placeholder="Enter cluster ID" /></div>
-        <div class="toggle"><span>Prevent Tribe / Character Downloads</span><input id="preventDownloadSurvivors" type="checkbox" /></div>
-        <div class="toggle"><span>Prevent Item Downloads</span><input id="preventDownloadItems" type="checkbox" /></div>
-        <div class="toggle"><span>Prevent Dino Downloads</span><input id="preventDownloadDinos" type="checkbox" /></div>
+        <div class="field">
+          <label>Server Transfer Secret (shown)</label>
+          <div class="input-row secret">
+            <input id="serverTransferSecret" data-api="server-transfer-secret" type="text" placeholder="Enter transfer secret" />
+            <button class="btn mini" onclick="toggleSecret('serverTransferSecret', this)">Hide</button>
+            <button class="btn mini primary" onclick="saveOne('serverTransferSecret')">Save</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Cluster ID</label>
+          <div class="input-row"><input id="clusterId" data-api="cluster-id" placeholder="Enter cluster ID" /><button class="btn mini primary" onclick="saveOne('clusterId')">Save</button></div>
+        </div>
+        <div class="toggle"><span>Prevent Tribe / Character Downloads</span><div class="toggle-right"><input id="preventDownloadSurvivors" data-api="prevent-download-survivors" type="checkbox" /><button class="btn mini primary" onclick="saveOne('preventDownloadSurvivors')">Save</button></div></div>
+        <div class="toggle"><span>Prevent Item Downloads</span><div class="toggle-right"><input id="preventDownloadItems" data-api="prevent-download-items" type="checkbox" /><button class="btn mini primary" onclick="saveOne('preventDownloadItems')">Save</button></div></div>
+        <div class="toggle"><span>Prevent Dino Downloads</span><div class="toggle-right"><input id="preventDownloadDinos" data-api="prevent-download-dinos" type="checkbox" /><button class="btn mini primary" onclick="saveOne('preventDownloadDinos')">Save</button></div></div>
       </div>
     </section>
 
@@ -169,125 +218,74 @@
     <section id="tab-gameplay" class="tab">
       <div class="card">
         <h3>Gameplay & Rules</h3>
-        <div class="toggle"><span>Enable wild Eerie Dino spawns</span><input id="enableEerieDinos" type="checkbox" /></div>
-        <div class="grid2">
-          <div class="field">
-            <label>Difficulty</label>
-            <select id="difficulty">
-              <option value="">Default / Unset</option>
-              <option value="Easy">Easy</option>
-              <option value="Medium">Medium</option>
-              <option value="Hard">Hard</option>
-              <option value="Brutal">Brutal</option>
-            </select>
-          </div>
-          <div class="field"><label>XP Multiplier</label><input id="xpMultiplier" type="number" step="0.1" placeholder="e.g. 15.0" /></div>
-          <div class="field">
-            <label>Survival Mode</label>
-            <select id="survivalMode">
-              <option value="">Default / Unset</option>
-              <option value="Casual">Casual</option>
-              <option value="Survivor">Survivor</option>
-              <option value="Hardcore">Hardcore</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Gamerules / Mode</label>
-            <select id="gameRules">
-              <option value="">Default / Unset</option>
-              <option value="PvP">PvP</option>
-              <option value="PvE">PvE</option>
-              <option value="PvX Clock">PvX Clock</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Clock Zone Change Frequency</label>
-            <select id="clockZoneFrequency">
-              <option value="">Default / Unset</option>
-              <option value="Every hour">Every hour</option>
-              <option value="2">2</option><option value="3">3</option><option value="4">4</option>
-            </select>
-          </div>
-          <div class="field">
-            <label>Clock Zone Offset</label>
-            <select id="clockZoneOffset">
-              <option value="">Default / Unset</option>
-              <option value="UTC+00:00">(UTC -00:00) UTC</option>
-              <option value="UTC+05:00">(UTC +05:00) PKT</option>
-              <option value="UTC+13:00">(UTC +13:00) NZDT</option>
-            </select>
-          </div>
-        </div>
-        <div class="toggle"><span>Permanent Daytime / Lock Time</span><input id="permanentDaytime" type="checkbox" /></div>
-        <div class="toggle"><span>Allow Floating Damage Text</span><input id="allowFloatingDamageText" type="checkbox" /></div>
-        <div class="toggle"><span>Show Map Player Location</span><input id="mapPlayerLocation" type="checkbox" /></div>
-        <div class="toggle"><span>Allow Third-Person View</span><input id="allowThirdPersonPlayer" type="checkbox" /></div>
-        <div class="toggle"><span>Enable Offline Raid Protection (ORP)</span><input id="enableORP" type="checkbox" /></div>
-        <div class="toggle"><span>Disallow Crafting Stations</span><input id="disallowCraftingStations" type="checkbox" /></div>
-        <div class="toggle"><span>Allow Building Near Caves and Obelisks</span><input id="allowCaveBuilding" type="checkbox" /></div>
-        <div class="toggle"><span>Structure Decay</span><input id="structureDecay" type="checkbox" /></div>
-        <div class="toggle"><span>Disable Auto Tame Unclaim</span><input id="disableAutoTameUnclaim" type="checkbox" /></div>
-        <div class="field"><label>Max number of players in tribe</label><input id="maxTribePlayers" type="number" min="1" placeholder="e.g. 10" /></div>
-        <div class="toggle"><span>Disable weather effects</span><input id="disableWeatherEffects" type="checkbox" /></div>
-        <div class="toggle"><span>Disable Friendly Fire (PvP)</span><input id="disableFriendlyFire" type="checkbox" /></div>
-        <div class="toggle"><span>Allow Tribe Imprinting</span><input id="allowTribeImprinting" type="checkbox" /></div>
-        <div class="toggle"><span>Supply Drops in PvE</span><input id="supplyDropsPve" type="checkbox" /></div>
-        <div class="toggle"><span>TEK Supply Drops</span><input id="tekSupplyDrops" type="checkbox" /></div>
-        <div class="toggle"><span>Flyer Damage Debuff</span><input id="flyerDamageDebuff" type="checkbox" /></div>
-        <div class="toggle"><span>Flyer Damage Debuff in PVE</span><input id="flyerDamageDebuffPve" type="checkbox" /></div>
+        <div class="toggle"><span>Enable wild Eerie Dino spawns</span><div class="toggle-right"><input id="enableEerieDinos" data-api="enable-eerie-dinos" type="checkbox" /><button class="btn mini primary" onclick="saveOne('enableEerieDinos')">Save</button></div></div>
+        <div class="field"><label>Difficulty</label><div class="input-row"><select id="difficulty" data-api="difficulty"><option value="">Default / Unset</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option><option value="Brutal">Brutal</option></select><button class="btn mini primary" onclick="saveOne('difficulty')">Save</button></div></div>
+        <div class="field"><label>XP Multiplier</label><div class="input-row"><input id="xpMultiplier" data-api="xp-multiplier" type="number" step="0.1" placeholder="e.g. 15.0" /><button class="btn mini primary" onclick="saveOne('xpMultiplier')">Save</button></div></div>
+        <div class="field"><label>Survival Mode</label><div class="input-row"><select id="survivalMode" data-api="survival-mode"><option value="">Default / Unset</option><option value="Casual">Casual</option><option value="Survivor">Survivor</option><option value="Hardcore">Hardcore</option></select><button class="btn mini primary" onclick="saveOne('survivalMode')">Save</button></div></div>
+        <div class="field"><label>Gamerules / Mode</label><div class="input-row"><select id="gameRules" data-api="game-rules"><option value="">Default / Unset</option><option value="PvP">PvP</option><option value="PvE">PvE</option><option value="PvX Clock">PvX Clock</option></select><button class="btn mini primary" onclick="saveOne('gameRules')">Save</button></div></div>
+        <div class="field"><label>Clock Zone Change Frequency</label><div class="input-row"><select id="clockZoneFrequency" data-api="clock-zone-frequency"><option value="">Default / Unset</option><option value="Every hour">Every hour</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><button class="btn mini primary" onclick="saveOne('clockZoneFrequency')">Save</button></div></div>
+        <div class="field"><label>Clock Zone Offset</label><div class="input-row"><select id="clockZoneOffset" data-api="clock-zone-offset"><option value="">Default / Unset</option><option value="UTC+00:00">(UTC -00:00) UTC</option><option value="UTC+05:00">(UTC +05:00) PKT</option><option value="UTC+13:00">(UTC +13:00) NZDT</option></select><button class="btn mini primary" onclick="saveOne('clockZoneOffset')">Save</button></div></div>
+        <div class="toggle"><span>Permanent Daytime / Lock Time</span><div class="toggle-right"><input id="permanentDaytime" data-api="permanent-daytime" type="checkbox" /><button class="btn mini primary" onclick="saveOne('permanentDaytime')">Save</button></div></div>
+        <div class="toggle"><span>Allow Floating Damage Text</span><div class="toggle-right"><input id="allowFloatingDamageText" data-api="allow-floating-damage-text" type="checkbox" /><button class="btn mini primary" onclick="saveOne('allowFloatingDamageText')">Save</button></div></div>
+        <div class="toggle"><span>Show Map Player Location</span><div class="toggle-right"><input id="mapPlayerLocation" data-api="map-player-location" type="checkbox" /><button class="btn mini primary" onclick="saveOne('mapPlayerLocation')">Save</button></div></div>
+        <div class="toggle"><span>Allow Third-Person View</span><div class="toggle-right"><input id="allowThirdPersonPlayer" data-api="allow-third-person-player" type="checkbox" /><button class="btn mini primary" onclick="saveOne('allowThirdPersonPlayer')">Save</button></div></div>
+        <div class="toggle"><span>Enable Offline Raid Protection (ORP)</span><div class="toggle-right"><input id="enableORP" data-api="enable-orp" type="checkbox" /><button class="btn mini primary" onclick="saveOne('enableORP')">Save</button></div></div>
+        <div class="toggle"><span>Disallow Crafting Stations</span><div class="toggle-right"><input id="disallowCraftingStations" data-api="disallow-crafting-stations" type="checkbox" /><button class="btn mini primary" onclick="saveOne('disallowCraftingStations')">Save</button></div></div>
+        <div class="toggle"><span>Allow Building Near Caves and Obelisks</span><div class="toggle-right"><input id="allowCaveBuilding" data-api="allow-cave-building" type="checkbox" /><button class="btn mini primary" onclick="saveOne('allowCaveBuilding')">Save</button></div></div>
+        <div class="toggle"><span>Structure Decay</span><div class="toggle-right"><input id="structureDecay" data-api="structure-decay" type="checkbox" /><button class="btn mini primary" onclick="saveOne('structureDecay')">Save</button></div></div>
+        <div class="toggle"><span>Disable Auto Tame Unclaim</span><div class="toggle-right"><input id="disableAutoTameUnclaim" data-api="disable-auto-tame-unclaim" type="checkbox" /><button class="btn mini primary" onclick="saveOne('disableAutoTameUnclaim')">Save</button></div></div>
+        <div class="field"><label>Max number of players in tribe</label><div class="input-row"><input id="maxTribePlayers" data-api="max-tribe-players" type="number" min="1" placeholder="e.g. 10" /><button class="btn mini primary" onclick="saveOne('maxTribePlayers')">Save</button></div></div>
+        <div class="toggle"><span>Disable weather effects</span><div class="toggle-right"><input id="disableWeatherEffects" data-api="disable-weather-effects" type="checkbox" /><button class="btn mini primary" onclick="saveOne('disableWeatherEffects')">Save</button></div></div>
+        <div class="toggle"><span>Disable Friendly Fire (PvP)</span><div class="toggle-right"><input id="disableFriendlyFire" data-api="disable-friendly-fire" type="checkbox" /><button class="btn mini primary" onclick="saveOne('disableFriendlyFire')">Save</button></div></div>
+        <div class="toggle"><span>Allow Tribe Imprinting</span><div class="toggle-right"><input id="allowTribeImprinting" data-api="allow-tribe-imprinting" type="checkbox" /><button class="btn mini primary" onclick="saveOne('allowTribeImprinting')">Save</button></div></div>
+        <div class="toggle"><span>Supply Drops in PvE</span><div class="toggle-right"><input id="supplyDropsPve" data-api="supply-drops-pve" type="checkbox" /><button class="btn mini primary" onclick="saveOne('supplyDropsPve')">Save</button></div></div>
+        <div class="toggle"><span>TEK Supply Drops</span><div class="toggle-right"><input id="tekSupplyDrops" data-api="tek-supply-drops" type="checkbox" /><button class="btn mini primary" onclick="saveOne('tekSupplyDrops')">Save</button></div></div>
+        <div class="toggle"><span>Flyer Damage Debuff</span><div class="toggle-right"><input id="flyerDamageDebuff" data-api="flyer-damage-debuff" type="checkbox" /><button class="btn mini primary" onclick="saveOne('flyerDamageDebuff')">Save</button></div></div>
+        <div class="toggle"><span>Flyer Damage Debuff in PVE</span><div class="toggle-right"><input id="flyerDamageDebuffPve" data-api="flyer-damage-debuff-pve" type="checkbox" /><button class="btn mini primary" onclick="saveOne('flyerDamageDebuffPve')">Save</button></div></div>
       </div>
     </section>
 
-    <!-- RATES & DRAIN -->
+    <!-- RATES, DRAIN & WEIGHT -->
     <section id="tab-multipliers" class="tab">
       <div class="card">
         <h3>Player Drain & Survival</h3>
-        <div class="grid2">
-          <div class="field"><label>Player Stamina Drain</label><input id="playerStaminaDrainMultiplier" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Player Food Drain</label><input id="playerFoodDrainMultiplier" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Player Water Drain</label><input id="playerWaterDrainMultiplier" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>New Player XP</label><input id="newPlayerXp" type="number" placeholder="e.g. 0" /></div>
-        </div>
+        <div class="field"><label>Player Stamina Drain</label><div class="input-row"><input id="playerStaminaDrainMultiplier" data-api="player-stamina-drain-multiplier" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('playerStaminaDrainMultiplier')">Save</button></div></div>
+        <div class="field"><label>Player Food Drain</label><div class="input-row"><input id="playerFoodDrainMultiplier" data-api="player-food-drain-multiplier" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('playerFoodDrainMultiplier')">Save</button></div></div>
+        <div class="field"><label>Player Water Drain</label><div class="input-row"><input id="playerWaterDrainMultiplier" data-api="player-water-drain-multiplier" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('playerWaterDrainMultiplier')">Save</button></div></div>
+        <div class="field"><label>New Player XP</label><div class="input-row"><input id="newPlayerXp" data-api="new-player-xp" type="number" placeholder="e.g. 0" /><button class="btn mini primary" onclick="saveOne('newPlayerXp')">Save</button></div></div>
       </div>
 
       <div class="card">
         <h3>Character & Dino Weight / Stats</h3>
-        <div class="grid2">
-          <div class="field"><label>Character Weight Multiplier</label><input id="playerWeightMultiplier" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Dino Weight Multiplier</label><input id="dinoWeightMultiplier" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Dino Damage Multiplier</label><input id="dinoDamageMultiplier" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Dino Resistance Multiplier</label><input id="dinoResistanceMultiplier" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Structure Resistance</label><input id="structureResistanceMultiplier" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Turret Damage Multiplier</label><input id="turretDamageMultiplier" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
-        </div>
+        <div class="field"><label>Character Weight Multiplier</label><div class="input-row"><input id="playerWeightMultiplier" data-api="player-weight-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('playerWeightMultiplier')">Save</button></div></div>
+        <div class="field"><label>Dino Weight Multiplier</label><div class="input-row"><input id="dinoWeightMultiplier" data-api="dino-weight-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('dinoWeightMultiplier')">Save</button></div></div>
+        <div class="field"><label>Dino Damage Multiplier</label><div class="input-row"><input id="dinoDamageMultiplier" data-api="dino-damage-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('dinoDamageMultiplier')">Save</button></div></div>
+        <div class="field"><label>Dino Resistance Multiplier</label><div class="input-row"><input id="dinoResistanceMultiplier" data-api="dino-resistance-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('dinoResistanceMultiplier')">Save</button></div></div>
+        <div class="field"><label>Structure Resistance</label><div class="input-row"><input id="structureResistanceMultiplier" data-api="structure-resistance-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('structureResistanceMultiplier')">Save</button></div></div>
+        <div class="field"><label>Turret Damage Multiplier</label><div class="input-row"><input id="turretDamageMultiplier" data-api="turret-damage-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('turretDamageMultiplier')">Save</button></div></div>
       </div>
 
       <div class="card">
         <h3>Rates, Breeding & World Multipliers</h3>
-        <div class="grid2">
-          <div class="field"><label>Harvesting Multiplier</label><input id="harvestingMult" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Taming Speed Multiplier</label><input id="tamingSpeedMult" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Mating Multiplier</label><input id="matingMult" type="number" step="0.01" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Egg Hatch Speed Multiplier</label><input id="eggHatchMult" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Baby Mature Speed Multiplier</label><input id="babyMatureMult" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Imprinting Speed</label><input id="imprintingSpeed" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Cuddle Interval Multiplier</label><input id="cuddleIntervalMult" type="number" step="0.01" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Raft & Platform Saddle Building</label><input id="raftBuildingMult" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Day time scale</label><input id="dayTimeScale" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Night time scale</label><input id="nightTimeScale" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Crop Growth Speed</label><input id="cropGrowthMult" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Resource Respawn</label><input id="resourceRespawnMult" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Defecation Multiplier</label><input id="defecationMult" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
-          <div class="field"><label>Flyer Damage Debuff Mult</label><input id="flyerDebuffMult" type="number" step="0.05" placeholder="e.g. 0.6" /></div>
-        </div>
-        <div class="field" style="margin-top:8px;">
-          <label>Custom INI / PerLevelStats Overrides</label>
-          <input id="customStatsOverrides" placeholder="Optional custom INI lines" />
-        </div>
+        <div class="field"><label>Harvesting Multiplier</label><div class="input-row"><input id="harvestingMult" data-api="harvesting-multiplier" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('harvestingMult')">Save</button></div></div>
+        <div class="field"><label>Taming Speed Multiplier</label><div class="input-row"><input id="tamingSpeedMult" data-api="taming-speed-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('tamingSpeedMult')">Save</button></div></div>
+        <div class="field"><label>Mating Multiplier</label><div class="input-row"><input id="matingMult" data-api="mating-multiplier" type="number" step="0.01" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('matingMult')">Save</button></div></div>
+        <div class="field"><label>Egg Hatch Speed Multiplier</label><div class="input-row"><input id="eggHatchMult" data-api="egg-hatch-speed-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('eggHatchMult')">Save</button></div></div>
+        <div class="field"><label>Baby Mature Speed Multiplier</label><div class="input-row"><input id="babyMatureMult" data-api="baby-mature-speed-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('babyMatureMult')">Save</button></div></div>
+        <div class="field"><label>Imprinting Speed</label><div class="input-row"><input id="imprintingSpeed" data-api="imprinting-speed" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('imprintingSpeed')">Save</button></div></div>
+        <div class="field"><label>Cuddle Interval Multiplier</label><div class="input-row"><input id="cuddleIntervalMult" data-api="cuddle-interval-multiplier" type="number" step="0.01" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('cuddleIntervalMult')">Save</button></div></div>
+        <div class="field"><label>Raft & Platform Saddle Building</label><div class="input-row"><input id="raftBuildingMult" data-api="raft-building-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('raftBuildingMult')">Save</button></div></div>
+        <div class="field"><label>Day time scale</label><div class="input-row"><input id="dayTimeScale" data-api="day-time-scale" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('dayTimeScale')">Save</button></div></div>
+        <div class="field"><label>Night time scale</label><div class="input-row"><input id="nightTimeScale" data-api="night-time-scale" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('nightTimeScale')">Save</button></div></div>
+        <div class="field"><label>Crop Growth Speed</label><div class="input-row"><input id="cropGrowthMult" data-api="crop-growth-speed-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('cropGrowthMult')">Save</button></div></div>
+        <div class="field"><label>Resource Respawn</label><div class="input-row"><input id="resourceRespawnMult" data-api="resource-respawn-multiplier" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('resourceRespawnMult')">Save</button></div></div>
+        <div class="field"><label>Defecation Multiplier</label><div class="input-row"><input id="defecationMult" data-api="defecation-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('defecationMult')">Save</button></div></div>
+        <div class="field"><label>Flyer Damage Debuff Mult</label><div class="input-row"><input id="flyerDebuffMult" data-api="flyer-damage-debuff-multiplier" type="number" step="0.05" placeholder="e.g. 0.6" /><button class="btn mini primary" onclick="saveOne('flyerDebuffMult')">Save</button></div></div>
+        <div class="field"><label>Custom INI / PerLevelStats Overrides</label><div class="input-row"><input id="customStatsOverrides" data-api="custom-ini-overrides" placeholder="Optional custom INI lines" /><button class="btn mini primary" onclick="saveOne('customStatsOverrides')">Save</button></div></div>
       </div>
     </section>
 
-    <!-- EXPORT / IMPORT -->
+    <!-- I/O -->
     <section id="tab-io" class="tab">
       <div class="card">
         <h3>Export / Import / Clear</h3>
@@ -306,7 +304,14 @@
         <h3>Nitrado Sync</h3>
         <div class="field"><label>Service ID</label><input id="serviceId" placeholder="20158246" /></div>
         <div class="field"><label>Proxy Prefix</label><input id="proxyUrl" /></div>
-        <div class="field"><label>Nitrado API Token (local only)</label><input id="nitradoToken" type="password" placeholder="Paste Bearer token" /></div>
+        <div class="field">
+          <label>Nitrado API Token (local only)</label>
+          <div class="input-row secret">
+            <input id="nitradoToken" type="password" placeholder="Paste Bearer token" />
+            <button class="btn mini" onclick="toggleSecret('nitradoToken', this)">Show</button>
+            <button class="btn mini primary" onclick="saveConfig()">Save</button>
+          </div>
+        </div>
         <div class="grid2">
           <button class="btn primary" onclick="saveConfig()">Save Config</button>
           <button class="btn" onclick="syncLive()">Sync Live</button>
@@ -338,25 +343,6 @@
     const DEFAULT_PROXY = "https://arkproxy.gingahagana535.workers.dev/?url=";
     const UNIVERSAL_TOKEN = "";
 
-    const IDS = [
-      "serverName","serverDescription","welcomeMessage","welcomeTitle","enablePvpDungeons",
-      "serverInfoUrl","serverRegion","serverPassword","adminPassword","primalPassSlots",
-      "serverTransferSecret","clusterId","preventDownloadSurvivors","preventDownloadItems",
-      "preventDownloadDinos","enableEerieDinos","difficulty","xpMultiplier","survivalMode",
-      "gameRules","clockZoneFrequency","clockZoneOffset","permanentDaytime",
-      "allowFloatingDamageText","mapPlayerLocation","allowThirdPersonPlayer","enableORP",
-      "disallowCraftingStations","allowCaveBuilding","structureDecay","disableAutoTameUnclaim",
-      "maxTribePlayers","disableWeatherEffects","disableFriendlyFire","allowTribeImprinting",
-      "supplyDropsPve","tekSupplyDrops","flyerDamageDebuff","flyerDamageDebuffPve",
-      "playerStaminaDrainMultiplier","playerFoodDrainMultiplier","playerWaterDrainMultiplier",
-      "newPlayerXp","playerWeightMultiplier","dinoWeightMultiplier","dinoDamageMultiplier",
-      "dinoResistanceMultiplier","structureResistanceMultiplier","turretDamageMultiplier",
-      "harvestingMult","tamingSpeedMult","matingMult","eggHatchMult","babyMatureMult",
-      "imprintingSpeed","cuddleIntervalMult","raftBuildingMult","dayTimeScale",
-      "nightTimeScale","cropGrowthMult","resourceRespawnMult","defecationMult",
-      "flyerDebuffMult","customStatsOverrides"
-    ];
-
     function log(msg) {
       const el = document.getElementById("logBox");
       el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + el.textContent;
@@ -367,14 +353,23 @@
       document.getElementById("tab-" + name).classList.add("active");
       if (btn) btn.classList.add("active");
     }
+    function toggleSecret(id, btn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const isPw = el.type === "password";
+      el.type = isPw ? "text" : "password";
+      btn.textContent = isPw ? "Hide" : "Show";
+    }
     function getServiceId() {
       return (document.getElementById("serviceId").value || localStorage.getItem("ark_service_id") || "20158246").trim();
     }
+    function getAllControlledInputs() {
+      return Array.from(document.querySelectorAll("[data-api]"));
+    }
     function collectState() {
       const obj = {};
-      for (const id of IDS) {
-        const el = document.getElementById(id);
-        if (el) obj[id] = el.type === "checkbox" ? el.checked : el.value;
+      for (const el of getAllControlledInputs()) {
+        obj[el.id] = el.type === "checkbox" ? el.checked : el.value;
       }
       return obj;
     }
@@ -433,44 +428,32 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.message || text.slice(0, 160)}`);
       return data;
     }
+    function flattenObj(obj, out = {}) {
+      if (!obj || typeof obj !== "object") return out;
+      for (const [k, v] of Object.entries(obj)) {
+        if (v && typeof v === "object" && !Array.isArray(v)) flattenObj(v, out);
+        else out[k.toLowerCase().replace(/[^a-z0-9]/g, "")] = v;
+      }
+      return out;
+    }
     function mapLiveSettings(payload) {
-      const settings =
-        payload?.data?.settings ||
-        payload?.settings ||
-        payload?.data?.gameserver?.settings ||
-        {};
-      const flat = {};
-      const walk = (obj) => {
-        if (!obj || typeof obj !== "object") return;
-        for (const [k, v] of Object.entries(obj)) {
-          if (v && typeof v === "object" && !Array.isArray(v)) walk(v);
-          else flat[k.toLowerCase().replace(/[^a-z0-9]/g, "")] = v;
-        }
-      };
-      walk(settings);
-
-      const map = {
-        serverName: ["servername", "server-name", "sessionname"],
-        serverDescription: ["serverdescription", "description"],
-        welcomeMessage: ["motd", "welcomemessage", "messageoftheday"],
-        welcomeTitle: ["welcometitle"],
-        serverInfoUrl: ["serverinfourl"],
-        serverRegion: ["region", "serverregion"],
-        serverPassword: ["serverpassword"],
-        adminPassword: ["adminpassword"],
-        serverTransferSecret: ["servertransfersecret", "clusterpassword"],
-        clusterId: ["clusterid"],
-        xpMultiplier: ["xpmultiplier"],
-        maxTribePlayers: ["maxtribeplayers"]
-      };
-
-      for (const [inputId, keys] of Object.entries(map)) {
-        const found = keys.map((k) => flat[k]).find((v) => v !== undefined && v !== null && String(v) !== "");
+      const flat = flattenObj(payload?.data || payload || {});
+      let mappedCount = 0;
+      for (const el of getAllControlledInputs()) {
+        const apiKey = (el.dataset.api || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const idKey = el.id.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const aliases = [apiKey, idKey];
+        if (el.id === "serverName") aliases.push("servername", "sessionname");
+        if (el.id === "welcomeMessage") aliases.push("motd", "welcomemessage");
+        if (el.id === "serverRegion") aliases.push("region");
+        const found = aliases.map(k => flat[k]).find(v => v !== undefined && v !== null && String(v) !== "");
         if (found !== undefined) {
-          const el = document.getElementById(inputId);
-          if (el) el.value = String(found);
+          if (el.type === "checkbox") el.checked = Boolean(found === true || String(found).toLowerCase() === "true" || String(found) === "1");
+          else el.value = String(found);
+          mappedCount++;
         }
       }
+      return mappedCount;
     }
     async function syncLive() {
       saveDrafts();
@@ -484,20 +467,33 @@
         document.getElementById("statusText").textContent = `Online • ${gs.status || "synced"}`;
         document.getElementById("statusDot").classList.add("ok");
 
+        let cfg = null;
         try {
-          const cfg = await api("/gameservers/settings");
-          document.getElementById("rawSettingsJson").value = JSON.stringify(cfg?.data || cfg, null, 2);
-          mapLiveSettings(cfg);
-          log("Synced gameserver + settings.");
-        } catch (cfgErr) {
-          document.getElementById("rawSettingsJson").value = JSON.stringify(srv?.data || srv, null, 2);
-          mapLiveSettings(srv);
-          log("Gameserver synced, settings endpoint returned: " + cfgErr.message);
+          cfg = await api("/gameservers/settings");
+        } catch (e1) {
+          try { cfg = await api("/gameservers/config"); } catch (e2) { cfg = srv; }
         }
+        document.getElementById("rawSettingsJson").value = JSON.stringify(cfg?.data || cfg, null, 2);
+        const mapped = mapLiveSettings(cfg);
+        saveDrafts();
+        log(`Synced ${getServiceId()} (${mapped} fields matched from API).`);
       } catch (e) {
         document.getElementById("statusText").textContent = "Sync failed";
         document.getElementById("statusDot").classList.remove("ok");
         log("Sync error: " + e.message);
+      }
+    }
+    async function saveOne(id) {
+      saveDrafts();
+      const el = document.getElementById(id);
+      if (!el) return;
+      const key = el.dataset.api || id;
+      const value = el.type === "checkbox" ? el.checked : el.value;
+      try {
+        await api("/gameservers/settings", "POST", { category: "general", key, value });
+        log(`Saved & pushed ${key}.`);
+      } catch (e) {
+        log(`Saved ${key} locally; API push failed: ${e.message}`);
       }
     }
     async function powerAction(action, force = false) {
@@ -517,17 +513,16 @@
     }
     async function pushAll() {
       saveDrafts();
-      const state = collectState();
       const general = {};
-      if (state.serverName) general["server-name"] = state.serverName;
-      if (state.serverDescription) general["server-description"] = state.serverDescription;
-      if (state.welcomeMessage) general["motd"] = state.welcomeMessage;
-      if (state.serverPassword) general["server-password"] = state.serverPassword;
-      if (state.adminPassword) general["admin-password"] = state.adminPassword;
+      for (const el of getAllControlledInputs()) {
+        const key = el.dataset.api || el.id;
+        const val = el.type === "checkbox" ? el.checked : el.value;
+        if (val !== "" && val !== undefined) general[key] = val;
+      }
       try {
         await api("/gameservers/settings", "POST", { general });
-        log("Pushed general settings; saved full draft locally.");
-      } catch (e) { log("Push error: " + e.message); }
+        log("Pushed all non-empty settings.");
+      } catch (e) { log("Push All error: " + e.message); }
     }
 
     (function init() {
@@ -537,6 +532,9 @@
       document.getElementById("proxyUrl").value = localStorage.getItem("ark_proxy") || DEFAULT_PROXY;
       document.getElementById("nitradoToken").value = localStorage.getItem("ark_token") || "";
       try { applyState(JSON.parse(localStorage.getItem("sen_draft_" + sid) || "null")); } catch {}
+      for (const el of getAllControlledInputs()) {
+        el.addEventListener("change", saveDrafts);
+      }
     })();
   </script>
 </body>
