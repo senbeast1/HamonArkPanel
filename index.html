@@ -254,12 +254,12 @@
     <!-- I/O -->
     <section id="tab-io" class="tab">
       <div class="card">
-        <h3>Export / Import / Clear</h3>
+        <h3 data-i18n="ioTitle">Export / Import / Clear</h3>
         <div class="grid2" style="margin-bottom:8px;">
-          <button class="btn primary" onclick="exportJson()">Export JSON</button>
-          <button class="btn warn" onclick="importJson()">Import JSON</button>
+          <button class="btn primary" onclick="exportJson()" data-i18n="exportJson">Export JSON</button>
+          <button class="btn warn" onclick="importJson()" data-i18n="importJson">Import JSON</button>
         </div>
-        <button class="btn danger" style="width:100%; margin-bottom:10px;" onclick="clearDrafts()">Clear Local Drafts</button>
+        <button class="btn danger" style="width:100%; margin-bottom:10px;" onclick="clearDrafts()" data-i18n="clearDrafts">Clear Local Drafts</button>
         <textarea id="ioBox" placeholder="Exported or pasted settings JSON..."></textarea>
       </div>
     </section>
@@ -279,15 +279,15 @@
           </div>
         </div>
         <div class="grid2">
-          <button class="btn primary" onclick="saveConfig()">Save Config</button>
+          <button class="btn primary" onclick="saveConfig()" data-i18n="saveConfig">Save Config</button>
           <button class="btn" onclick="syncLive()" data-i18n="sync">Sync Live</button>
         </div>
       </div>
       <div class="card">
-        <h3>Raw Settings JSON (Synced from Nitrado)</h3>
+        <h3 data-i18n="rawJson">Raw Settings JSON (Synced from Nitrado)</h3>
         <textarea id="rawSettingsJson" placeholder="Sync Live to inspect raw settings..."></textarea>
         <div style="margin-top:8px;">
-          <button class="btn warn" onclick="pushRawJson()">Push Raw JSON</button>
+          <button class="btn warn" onclick="pushRawJson()" data-i18n="pushRaw">Push Raw JSON</button>
         </div>
       </div>
       <div class="card">
@@ -317,7 +317,10 @@
         baseSettings: "Base Settings", powerControls: "Power Controls", gameplayRules: "Gameplay & Rules",
         liveStatus: "Live Server Status", players: "Players", slots: "Slots", map: "Map",
         waitingSync: "Waiting to sync...", activityLog: "Activity Log",
-        restart: "Restart", stop: "Stop", start: "Start", forceRestart: "Force Restart"
+        restart: "Restart", stop: "Stop", start: "Start", forceRestart: "Force Restart",
+        ioTitle: "Export / Import / Clear", exportJson: "Export JSON", importJson: "Import JSON",
+        clearDrafts: "Clear Local Drafts", saveConfig: "Save Config",
+        rawJson: "Raw Settings JSON (Synced from Nitrado)", pushRaw: "Push Raw JSON"
       },
       uk: {
         sync: "Синхр.", pushAll: "Надіслати все", save: "Зберегти", show: "Показати", hide: "Сховати",
@@ -325,7 +328,10 @@
         baseSettings: "Базові налаштування", powerControls: "Керування живленням", gameplayRules: "Правила гри",
         liveStatus: "Статус сервера", players: "Гравці", slots: "Слоти", map: "Карта",
         waitingSync: "Очікування синхронізації...", activityLog: "Журнал дій",
-        restart: "Перезапуск", stop: "Зупинити", start: "Запустити", forceRestart: "Примусовий рестарт"
+        restart: "Перезапуск", stop: "Зупинити", start: "Запустити", forceRestart: "Примусовий рестарт",
+        ioTitle: "Експорт / Імпорт / Очищення", exportJson: "Експорт JSON", importJson: "Імпорт JSON",
+        clearDrafts: "Очистити чернетки", saveConfig: "Зберегти конфіг",
+        rawJson: "Сирий JSON налаштувань (з Nitrado)", pushRaw: "Надіслати сирий JSON"
       },
       ru: {
         sync: "Синхр.", pushAll: "Отправить всё", save: "Сохранить", show: "Показать", hide: "Скрыть",
@@ -333,7 +339,10 @@
         baseSettings: "Базовые настройки", powerControls: "Управление питанием", gameplayRules: "Правила игры",
         liveStatus: "Статус сервера", players: "Игроки", slots: "Слоты", map: "Карта",
         waitingSync: "Ожидание синхронизации...", activityLog: "Журнал действий",
-        restart: "Перезапуск", stop: "Остановить", start: "Запустить", forceRestart: "Принудительный рестарт"
+        restart: "Перезапуск", stop: "Остановить", start: "Запустить", forceRestart: "Принудительный рестарт",
+        ioTitle: "Экспорт / Импорт / Очистка", exportJson: "Экспорт JSON", importJson: "Импорт JSON",
+        clearDrafts: "Очистить черновики", saveConfig: "Сохранить конфиг",
+        rawJson: "Сырой JSON настроек (из Nitrado)", pushRaw: "Отправить сырой JSON"
       }
     };
 
@@ -503,6 +512,18 @@
         btn.classList.remove("ok", "err");
       }, 1600);
     }
+    async function postSettingsWithFallback(candidates) {
+      let lastErr = null;
+      for (const body of candidates) {
+        try {
+          return await api("/gameservers/settings", "POST", body);
+        } catch (err) {
+          lastErr = err;
+          if (err.status && err.status !== 500 && err.status !== 400 && err.status !== 422) throw err;
+        }
+      }
+      throw lastErr;
+    }
     async function saveOne(id, btn) {
       saveDrafts();
       const el = document.getElementById(id);
@@ -510,9 +531,13 @@
       const sec = el.dataset.sec;
       const key = el.dataset.key;
       const val = formatVal(el);
-      const body = { settings: { [sec]: { [key]: val } } };
+      const candidates = [
+        { settings: { [sec]: { [key]: val } } },
+        { category: sec, key, value: val },
+        { [sec]: { [key]: val } }
+      ];
       try {
-        await api("/gameservers/settings", "POST", body);
+        await postSettingsWithFallback(candidates);
         dirtyIds.delete(id);
         el.classList.remove("dirty");
         flashBtn(btn, "OK", "ok");
@@ -535,8 +560,10 @@
     async function pushRawJson() {
       try {
         const parsed = JSON.parse(document.getElementById("rawSettingsJson").value);
-        const payload = parsed.settings ? parsed : { settings: parsed };
-        await api("/gameservers/settings", "POST", payload);
+        const candidates = parsed.settings
+          ? [parsed, parsed.settings]
+          : [{ settings: parsed }, parsed];
+        await postSettingsWithFallback(candidates);
         dirtyIds.clear();
         getControlled().forEach(el => el.classList.remove("dirty"));
         log("Pushed raw settings JSON.");
@@ -554,7 +581,7 @@
         settings[sec][key] = val;
       }
       try {
-        await api("/gameservers/settings", "POST", { settings });
+        await postSettingsWithFallback([{ settings }, settings]);
         dirtyIds.clear();
         getControlled().forEach(el => el.classList.remove("dirty"));
         log("Pushed all settings to Nitrado.");
