@@ -433,23 +433,42 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.message || text.slice(0, 160)}`);
       return data;
     }
-    function mapLiveSettings(settings) {
-      const g = settings?.general || {};
-      const pairs = [
-        ["serverName", g["server-name"] ?? g.servername],
-        ["serverDescription", g["server-description"] ?? g.description],
-        ["welcomeMessage", g.motd ?? g["welcome-message"]],
-        ["serverPassword", g["server-password"]],
-        ["adminPassword", g["admin-password"]],
-        ["serverTransferSecret", g["server-transfer-secret"] ?? g.serverTransferSecret],
-        ["clusterId", g["cluster-id"] ?? g.clusterId],
-        ["xpMultiplier", g["xp-multiplier"] ?? g.xpMultiplier],
-        ["maxTribePlayers", g["max-tribe-players"] ?? g.maxTribePlayers]
-      ];
-      for (const [id, val] of pairs) {
-        if (val !== undefined && val !== null && String(val) !== "") {
-          const el = document.getElementById(id);
-          if (el) el.value = String(val);
+    function mapLiveSettings(payload) {
+      const settings =
+        payload?.data?.settings ||
+        payload?.settings ||
+        payload?.data?.gameserver?.settings ||
+        {};
+      const flat = {};
+      const walk = (obj) => {
+        if (!obj || typeof obj !== "object") return;
+        for (const [k, v] of Object.entries(obj)) {
+          if (v && typeof v === "object" && !Array.isArray(v)) walk(v);
+          else flat[k.toLowerCase().replace(/[^a-z0-9]/g, "")] = v;
+        }
+      };
+      walk(settings);
+
+      const map = {
+        serverName: ["servername", "server-name", "sessionname"],
+        serverDescription: ["serverdescription", "description"],
+        welcomeMessage: ["motd", "welcomemessage", "messageoftheday"],
+        welcomeTitle: ["welcometitle"],
+        serverInfoUrl: ["serverinfourl"],
+        serverRegion: ["region", "serverregion"],
+        serverPassword: ["serverpassword"],
+        adminPassword: ["adminpassword"],
+        serverTransferSecret: ["servertransfersecret", "clusterpassword"],
+        clusterId: ["clusterid"],
+        xpMultiplier: ["xpmultiplier"],
+        maxTribePlayers: ["maxtribeplayers"]
+      };
+
+      for (const [inputId, keys] of Object.entries(map)) {
+        const found = keys.map((k) => flat[k]).find((v) => v !== undefined && v !== null && String(v) !== "");
+        if (found !== undefined) {
+          const el = document.getElementById(inputId);
+          if (el) el.value = String(found);
         }
       }
     }
@@ -457,10 +476,7 @@
       saveDrafts();
       document.getElementById("statusText").textContent = "Syncing...";
       try {
-        const [srv, cfg] = await Promise.all([
-          api("/gameservers"),
-          api("/gameservers/settings").catch(() => null)
-        ]);
+        const srv = await api("/gameservers");
         const gs = srv?.data?.gameserver || {};
         document.getElementById("stPlayers").textContent = gs.query?.player_current ?? "-";
         document.getElementById("stSlots").textContent = gs.slots ?? "-";
@@ -468,12 +484,16 @@
         document.getElementById("statusText").textContent = `Online • ${gs.status || "synced"}`;
         document.getElementById("statusDot").classList.add("ok");
 
-        const settings = cfg?.data?.settings;
-        if (settings) {
-          document.getElementById("rawSettingsJson").value = JSON.stringify(settings, null, 2);
-          mapLiveSettings(settings);
+        try {
+          const cfg = await api("/gameservers/settings");
+          document.getElementById("rawSettingsJson").value = JSON.stringify(cfg?.data || cfg, null, 2);
+          mapLiveSettings(cfg);
+          log("Synced gameserver + settings.");
+        } catch (cfgErr) {
+          document.getElementById("rawSettingsJson").value = JSON.stringify(srv?.data || srv, null, 2);
+          mapLiveSettings(srv);
+          log("Gameserver synced, settings endpoint returned: " + cfgErr.message);
         }
-        log("Synced live server " + getServiceId() + ".");
       } catch (e) {
         document.getElementById("statusText").textContent = "Sync failed";
         document.getElementById("statusDot").classList.remove("ok");
