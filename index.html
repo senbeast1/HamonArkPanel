@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#070b14" />
+  <title>ARK Panel • 20158246</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(15, 23, 42, 0.72);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --red: #f43f5e;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --radius: 18px;
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Neon Glows */
+    body::before, body::after {
+      content: ""; position: fixed; width: 280px; height: 280px;
+      border-radius: 50%; filter: blur(95px); opacity: 0.22; pointer-events: none; z-index: 0;
+    }
+    body::before { background: var(--red); top: -80px; left: -80px; }
+    body::after { background: var(--cyan); bottom: -80px; right: -80px; }
+
+    .app {
+      position: relative; z-index: 1;
+      max-width: 520px; margin: 0 auto;
+      padding: 14px 14px calc(92px + var(--safe-bottom));
+    }
+
+    /* Header */
+    .header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(7, 11, 20, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 12px 14px;
+      margin: -14px -14px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; display: flex; align-items: center; gap: 8px; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 8px rgba(148,163,184,0.4); flex-shrink: 0; }
+    .status-dot.online { background: var(--green); box-shadow: 0 0 10px var(--green); }
+    .status-dot.offline { background: var(--red); box-shadow: 0 0 10px var(--red); }
+    .brand-sub { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .hdr-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    /* Buttons */
+    .btn {
+      border: none; border-radius: 12px; padding: 9px 13px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      color: var(--text); background: rgba(255,255,255,0.08);
+      border: 1px solid var(--card-border);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-red { background: linear-gradient(135deg, #f43f5e, #e11d48); border-color: rgba(244,63,94,0.4); }
+    .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); border-color: rgba(56,189,248,0.4); color: #04121f; }
+    .btn-block { width: 100%; padding: 13px; font-size: 14px; border-radius: 14px; }
+    .btn-save { padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; flex-shrink: 0; white-space: nowrap; }
+
+    /* Cards & Layout */
+    .tab-panel { display: none; flex-direction: column; gap: 12px; }
+    .tab-panel.active { display: flex; }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 15px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; margin: 0 0 12px; color: var(--text); display: flex; align-items: center; justify-content: space-between; }
+    .card-title span.tag { font-size: 11px; color: var(--cyan); font-weight: 600; background: rgba(56,189,248,0.12); padding: 3px 8px; border-radius: 999px; }
+
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .row { display: flex; gap: 8px; align-items: center; }
+
+    input[type="text"], input[type="number"], input[type="password"], input[type="url"] {
+      width: 100%; min-width: 0;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+    input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(56,189,248,0.15); }
+
+    /* Stats Grid */
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box {
+      background: rgba(2, 6, 23, 0.55); border: 1px solid var(--card-border);
+      border-radius: 12px; padding: 10px; text-align: center;
+    }
+    .stat-val { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Toggle Switch */
+    .switch { position: relative; display: inline-block; width: 48px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; cursor: pointer;
+      background: rgba(148,163,184,0.28); border-radius: 999px; transition: 0.2s;
+    }
+    .slider::before {
+      content: ""; position: absolute; height: 22px; width: 22px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--cyan); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* Bottom Tab Bar */
+    .tabs {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--card-border);
+      padding: 8px 10px calc(8px + var(--safe-bottom));
+      display: flex; justify-content: space-around; max-width: 520px; margin: 0 auto;
+    }
+    .tab-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 600; padding: 6px 14px; cursor: pointer;
+      border-radius: 12px; transition: 0.15s;
+    }
+    .tab-btn.active { color: var(--cyan); background: rgba(56,189,248,0.1); }
+    .tab-icon { font-size: 17px; line-height: 1; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(84px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--card-border);
+      color: var(--text); padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: all 0.22s ease; z-index: 50; white-space: nowrap;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.err { border-color: rgba(244,63,94,0.6); color: #fecdd3; }
+    .toast.ok { border-color: rgba(56,189,248,0.6); color: #bae6fd; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-title">
+          <span class="status-dot" id="statusDot"></span>
+          <span>Server 20158246</span>
+        </div>
+        <div class="brand-sub" id="headerSub">Waiting to sync...</div>
+      </div>
+      <div class="hdr-actions">
+        <button class="btn" id="btnSync" onclick="syncLive()">Sync</button>
+        <button class="btn btn-red" id="btnPushAll" onclick="pushAll()">Push All</button>
+      </div>
+    </header>
+
+    <!-- BASIC TAB -->
+    <section class="tab-panel active" id="tab-basic">
+      <div class="card">
+        <div class="card-title">Live Server Status <span class="tag" id="statusTag">Unknown</span></div>
+        <div class="summary-grid">
+          <div class="stat-box"><div class="stat-val" id="statPlayers">-</div><div class="stat-lbl">Players</div></div>
+          <div class="stat-box"><div class="stat-val" id="statSlots">-</div><div class="stat-lbl">Slots</div></div>
+          <div class="stat-box"><div class="stat-val" id="statMap">-</div><div class="stat-lbl">Map</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Server Info & Security</div>
+        <div class="field">
+          <label>Session Name</label>
+          <div class="row">
+            <input type="text" id="SessionName" placeholder="Server name" />
+            <button class="btn btn-cyan btn-save" onclick="saveStandalone('SessionName')">Save</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Session Description</label>
+          <div class="row">
+            <input type="text" id="SessionDescription" placeholder="Description" />
+            <button class="btn btn-cyan btn-save" onclick="saveStandalone('SessionDescription')">Save</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Message of the Day (MOTD)</label>
+          <div class="row">
+            <input type="text" id="MessageOfTheDay" placeholder="Welcome message" />
+            <button class="btn btn-cyan btn-save" onclick="saveStandalone('MessageOfTheDay')">Save</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Server Password</label>
+          <div class="row">
+            <input type="text" id="ServerPassword" placeholder="Leave blank for public" />
+            <button class="btn btn-cyan btn-save" onclick="saveStandalone('ServerPassword')">Save</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Admin Password</label>
+          <div class="row">
+            <input type="text" id="ServerAdminPassword" placeholder="Admin password" />
+            <button class="btn btn-cyan btn-save" onclick="saveStandalone('ServerAdminPassword')">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Day, Night & Difficulty</div>
+        <div class="field">
+          <label>Difficulty Offset</label>
+          <div class="row">
+            <input type="number" step="0.1" id="DifficultyOffset" placeholder="1.0" />
+            <button class="btn btn-cyan btn-save" onclick="saveStandalone('DifficultyOffset')">Save</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Day Cycle Speed Scale</label>
+          <div class="row">
+            <input type="number" step="0.1" id="DayCycleSpeedScale" placeholder="1.0" />
+            <button class="btn btn-cyan btn-save" onclick="saveStandalone('DayCycleSpeedScale')">Save</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Day Time Speed Scale</label>
+          <div class="row">
+            <input type="number" step="0.1" id="DayTimeSpeedScale" placeholder="1.0" />
+            <button class="btn btn-cyan btn-save" onclick="saveStandalone('DayTimeSpeedScale')">Save</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Night Time Speed Scale</label>
+          <div class="row">
+            <input type="number" step="0.1" id="NightTimeSpeedScale" placeholder="1.0" />
+            <button class="btn btn-cyan btn-save" onclick="saveStandalone('NightTimeSpeedScale')">Save</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RATES TAB -->
+    <section class="tab-panel" id="tab-rates">
+      <div class="card">
+        <div class="card-title">Harvest, Taming & World Rates</div>
+        <div id="carrier1Fields"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Breeding & Structure</div>
+        <div id="carrier2Fields"></div>
+      </div>
+
+      <button class="btn btn-red btn-block" onclick="pushAllRates()">Push All Rates</button>
+    </section>
+
+    <!-- WEIGHT TAB -->
+    <section class="tab-panel" id="tab-weight">
+      <div class="card">
+        <div class="card-title">
+          <span>Player Weight (Index 7)</span>
+          <label class="switch">
+            <input type="checkbox" id="togglePlayerWeight" onchange="saveWeight('player')" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row">
+          <input type="number" step="0.5" id="PerLevelStatsMultiplier_Player_7" placeholder="e.g. 10.0" />
+          <button class="btn btn-cyan btn-save" onclick="saveWeight('player')">Save</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Tamed Dino Weight (Index 7)</span>
+          <label class="switch">
+            <input type="checkbox" id="toggleDinoWeight" onchange="saveWeight('dino')" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="row">
+          <input type="number" step="0.5" id="PerLevelStatsMultiplier_DinoTamed_7" placeholder="e.g. 2.0" />
+          <button class="btn btn-cyan btn-save" onclick="saveWeight('dino')">Save</button>
+        </div>
+      </div>
+
+      <button class="btn btn-red btn-block" onclick="pushWeights()">Push Weights</button>
+    </section>
+
+    <!-- SYNC TAB -->
+    <section class="tab-panel" id="tab-sync">
+      <div class="card">
+        <div class="card-title">Owner Setup <span class="tag">Locked: 20158246</span></div>
+        <div class="field">
+          <label>Nitrado API Token</label>
+          <div class="row">
+            <input type="password" id="tokenInput" placeholder="Paste Nitrado API Token" />
+            <button class="btn btn-save" onclick="toggleTokenVis()">Show</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>CORS Proxy URL</label>
+          <input type="url" id="proxyInput" placeholder="https://your-worker.workers.dev/?url=" />
+        </div>
+        <div class="row" style="margin-top: 12px;">
+          <button class="btn btn-cyan" style="flex:1" onclick="saveCredentials()">Save Token</button>
+          <button class="btn" style="flex:1" onclick="clearSavedToken()">Clear Saved</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Quick Actions</div>
+        <div class="row">
+          <button class="btn" style="flex:1" onclick="syncLive()">Sync Live</button>
+          <button class="btn btn-red" style="flex:1" onclick="pushAll()">Push All</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('basic', this)"><span class="tab-icon">⚙️</span>Basic</button>
+    <button class="tab-btn" onclick="switchTab('rates', this)"><span class="tab-icon">⚡</span>Rates</button>
+    <button class="tab-btn" onclick="switchTab('weight', this)"><span class="tab-icon">⚖️</span>Weight</button>
+    <button class="tab-btn" onclick="switchTab('sync', this)"><span class="tab-icon">🔄</span>Sync</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // SELLER CONFIGURATION
+    // =========================================================================
+    const SERVER_ID = "20158246";
+    const UNIVERSAL_TOKEN = ""; // Optional fallback token (leave blank for best security)
+    const DEFAULT_PROXY = "";   // Paste your Cloudflare Worker URL ending with ?url=
+    // =========================================================================
+
+    const LS_TOKEN = "ark_panel_20158246_token";
+    const LS_PROXY = "ark_panel_20158246_proxy";
+    const API_HOST = "https://api.nitrado.net";
+
+    const STANDALONE_KEYS = [
+      "SessionName", "SessionDescription", "MessageOfTheDay",
+      "ServerPassword", "ServerAdminPassword",
+      "DifficultyOffset", "DayCycleSpeedScale", "DayTimeSpeedScale", "NightTimeSpeedScale"
+    ];
+
+    // Carrier 1: HarvestAmountMultiplier
+    const CARRIER_1_KEY = "HarvestAmountMultiplier";
+    const CARRIER_1_FIELDS = [
+      { key: "HarvestAmountMultiplier", label: "Harvest Amount", isBase: true, ph: "50.0" },
+      { key: "TamingSpeedMultiplier", label: "Taming Speed", ph: "80.0" },
+      { key: "MatingIntervalMultiplier", label: "Mating Interval", ph: "0.02" },
+      { key: "EggHatchSpeedMultiplier", label: "Egg Hatch Speed", ph: "50.0" },
+      { key: "CropGrowthSpeedMultiplier", label: "Crop Growth Speed", ph: "1.0" },
+      { key: "PoopIntervalMultiplier", label: "Poop Interval", ph: "1.0" },
+      { key: "ResourcesRespawnPeriodMultiplier", label: "Resource Respawn Period", ph: "1.0" },
+      { key: "SupplyCrateLootQualityMultiplier", label: "Supply Crate Loot Quality", ph: "5.0" },
+      { key: "FishingLootQualityMultiplier", label: "Fishing Loot Quality", ph: "5.0" },
+      { key: "PlayerCharacterFoodDrainMultiplier", label: "Player Food Drain", ph: "0.0" },
+      { key: "PlayerCharacterWaterDrainMultiplier", label: "Player Water Drain", ph: "0.0" }
+    ];
+
+    // Carrier 2: BabyMatureSpeedMultiplier
+    const CARRIER_2_KEY = "BabyMatureSpeedMultiplier";
+    const CARRIER_2_FIELDS = [
+      { key: "BabyMatureSpeedMultiplier", label: "Baby Mature Speed", isBase: true, ph: "50.0" },
+      { key: "BabyImprintingSpeedScale", label: "Baby Imprinting Speed", ph: "50.0" },
+      { key: "StructureResistanceMultiplier", label: "Structure Resistance", ph: "0.5" }
+    ];
+
+    const WEIGHT_PLAYER_KEY = "PerLevelStatsMultiplier_Player[7]";
+    const WEIGHT_DINO_KEY = "PerLevelStatsMultiplier_DinoTamed[7]";
+
+    // Live raw strings from Nitrado so edits never wipe existing custom lines
+    let liveConfig = {};
+
+    function renderRateFields(containerId, fields, carrierNum) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = fields.map(f => `
+        <div class="field">
+          <label>${f.label}</label>
+          <div class="row">
+            <input type="number" step="any" id="inp_${f.key}" placeholder="${f.ph}" />
+            <button class="btn btn-cyan btn-save" onclick="saveSingleRate('${f.key}', ${carrierNum})">Save</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function initUI() {
+      renderRateFields("carrier1Fields", CARRIER_1_FIELDS, 1);
+      renderRateFields("carrier2Fields", CARRIER_2_FIELDS, 2);
+
+      const savedToken = localStorage.getItem(LS_TOKEN) || "";
+      const savedProxy = localStorage.getItem(LS_PROXY) || DEFAULT_PROXY;
+      if (savedToken) document.getElementById("tokenInput").value = savedToken;
+      if (savedProxy) document.getElementById("proxyInput").value = savedProxy;
+
+      if (getToken()) syncLive();
+    }
+
+    function getToken() {
+      return (localStorage.getItem(LS_TOKEN) || UNIVERSAL_TOKEN || "").trim();
+    }
+
+    function getProxy() {
+      return (localStorage.getItem(LS_PROXY) || DEFAULT_PROXY || "").trim();
+    }
+
+    function buildUrl(path) {
+      const target = `${API_HOST}${path}`;
+      const proxy = getProxy();
+      return proxy ? `${proxy}${encodeURIComponent(target)}` : target;
+    }
+
+    async function apiFetch(path, options = {}) {
+      const token = getToken();
+      if (!token) throw new Error("Add your Nitrado API token in Sync");
+      const headers = Object.assign({ "Authorization": `Bearer ${token}` }, options.headers || {});
+      const res = await fetch(buildUrl(path), Object.assign({}, options, { headers }));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    async function postSetting(key, value) {
+      const body = new URLSearchParams({ category: "config", key, value: String(value) });
+      return apiFetch(`/services/${SERVER_ID}/gameservers/settings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString()
+      });
+    }
+
+    // Parse multi-line carrier string into { base, map }
+    function parseCarrier(raw) {
+      const lines = String(raw ?? "").replace(/\r\n/g, "\n").split("\n");
+      const base = (lines[0] || "").trim();
+      const map = new Map();
+      for (let i = 1; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        const eq = line.indexOf("=");
+        if (eq > 0) {
+          map.set(line.slice(0, eq).trim(), line.slice(eq + 1).trim());
+        } else {
+          map.set(line, null);
+        }
+      }
+      return { base, map };
+    }
+
+    // Non-destructive merge: preserves Line 1 & all unrelated custom lines
+    function mergeCarrierString(existingRaw, line1Value, updates = {}, removals = []) {
+      const lines = String(existingRaw ?? "").replace(/\r\n/g, "\n").split("\n");
+      let base = lines.length > 0 ? lines[0].trim() : "";
+      if (line1Value !== null && line1Value !== undefined && String(line1Value).trim() !== "") {
+        base = String(line1Value).trim();
+      }
+
+      const removeSet = new Set(removals);
+      const pending = Object.assign({}, updates);
+      const outLines = [base || "1.0"];
+
+      for (let i = 1; i < lines.length; i++) {
+        const rawLine = lines[i].trim();
+        if (!rawLine) continue;
+        const eq = rawLine.indexOf("=");
+        if (eq > 0) {
+          const k = rawLine.slice(0, eq).trim();
+          if (removeSet.has(k)) continue;
+          if (Object.prototype.hasOwnProperty.call(pending, k)) {
+            outLines.push(`${k}=${pending[k]}`);
+            delete pending[k];
+          } else {
+            outLines.push(rawLine);
+          }
+        } else {
+          outLines.push(rawLine);
+        }
+      }
+
+      for (const [k, v] of Object.entries(pending)) {
+        outLines.push(`${k}=${v}`);
+      }
+      return outLines.join("\n");
+    }
+
+    async function syncLive() {
+      try {
+        toast("Syncing...", "ok");
+        const data = await apiFetch(`/services/${SERVER_ID}/gameservers`);
+        const gs = data?.data?.gameserver;
+        if (!gs) throw new Error("Invalid server response");
+
+        const dot = document.getElementById("statusDot");
+        const status = (gs.status || "unknown").toLowerCase();
+        dot.className = "status-dot " + (status === "started" ? "online" : "offline");
+        document.getElementById("statusTag").textContent = status.toUpperCase();
+        document.getElementById("headerSub").textContent = gs.game_human || "ARK Mobile";
+        document.getElementById("statPlayers").textContent = gs.query?.player_current ?? 0;
+        document.getElementById("statSlots").textContent = gs.slots ?? "-";
+        document.getElementById("statMap").textContent = gs.query?.map || gs.settings?.config?.Map || "-";
+
+        liveConfig = gs.settings?.config || {};
+
+        // Fill standalone fields
+        for (const k of STANDALONE_KEYS) {
+          const el = document.getElementById(k);
+          if (el && liveConfig[k] !== undefined) el.value = liveConfig[k];
+        }
+
+        // Fill Carrier 1
+        const c1 = parseCarrier(liveConfig[CARRIER_1_KEY]);
+        for (const f of CARRIER_1_FIELDS) {
+          const el = document.getElementById(`inp_${f.key}`);
+          if (!el) continue;
+          if (f.isBase) el.value = c1.base;
+          else el.value = c1.map.has(f.key) ? c1.map.get(f.key) : "";
+        }
+
+        // Fill Carrier 2
+        const c2 = parseCarrier(liveConfig[CARRIER_2_KEY]);
+        for (const f of CARRIER_2_FIELDS) {
+          const el = document.getElementById(`inp_${f.key}`);
+          if (!el) continue;
+          if (f.isBase) el.value = c2.base;
+          else el.value = c2.map.has(f.key) ? c2.map.get(f.key) : "";
+        }
+
+        // Fill Weights
+        const hasPW = c2.map.has(WEIGHT_PLAYER_KEY);
+        document.getElementById("togglePlayerWeight").checked = hasPW;
+        document.getElementById("PerLevelStatsMultiplier_Player_7").value = hasPW ? c2.map.get(WEIGHT_PLAYER_KEY) : "";
+
+        const hasDW = c2.map.has(WEIGHT_DINO_KEY);
+        document.getElementById("toggleDinoWeight").checked = hasDW;
+        document.getElementById("PerLevelStatsMultiplier_DinoTamed_7").value = hasDW ? c2.map.get(WEIGHT_DINO_KEY) : "";
+
+        toast("Synced live", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function saveStandalone(key) {
+      try {
+        const val = document.getElementById(key).value;
+        await postSetting(key, val);
+        liveConfig[key] = val;
+        toast(`Saved ${key}`, "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function saveSingleRate(key, carrierNum) {
+      try {
+        const val = document.getElementById(`inp_${key}`).value.trim();
+        const carrierKey = carrierNum === 1 ? CARRIER_1_KEY : CARRIER_2_KEY;
+        const isBase = key === carrierKey;
+        let merged;
+
+        if (isBase) {
+          if (!val) throw new Error("Base value cannot be blank");
+          merged = mergeCarrierString(liveConfig[carrierKey], val, {}, []);
+        } else if (val === "") {
+          merged = mergeCarrierString(liveConfig[carrierKey], null, {}, [key]);
+        } else {
+          merged = mergeCarrierString(liveConfig[carrierKey], null, { [key]: val }, []);
+        }
+
+        await postSetting(carrierKey, merged);
+        liveConfig[carrierKey] = merged;
+        toast(val === "" ? `Removed ${key}` : `Saved ${key}`, "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function saveWeight(which) {
+      try {
+        const isPlayer = which === "player";
+        const key = isPlayer ? WEIGHT_PLAYER_KEY : WEIGHT_DINO_KEY;
+        const enabled = document.getElementById(isPlayer ? "togglePlayerWeight" : "toggleDinoWeight").checked;
+        const val = document.getElementById(isPlayer ? "PerLevelStatsMultiplier_Player_7" : "PerLevelStatsMultiplier_DinoTamed_7").value.trim();
+
+        let merged;
+        if (!enabled || val === "") {
+          merged = mergeCarrierString(liveConfig[CARRIER_2_KEY], null, {}, [key]);
+        } else {
+          merged = mergeCarrierString(liveConfig[CARRIER_2_KEY], null, { [key]: val }, []);
+        }
+
+        await postSetting(CARRIER_2_KEY, merged);
+        liveConfig[CARRIER_2_KEY] = merged;
+        toast(`${isPlayer ? "Player" : "Dino"} Weight updated`, "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    function buildCarrier1Merged() {
+      let base = document.getElementById(`inp_${CARRIER_1_KEY}`).value.trim() || null;
+      const updates = {}, removals = [];
+      for (const f of CARRIER_1_FIELDS) {
+        if (f.isBase) continue;
+        const v = document.getElementById(`inp_${f.key}`).value.trim();
+        if (v === "") removals.push(f.key);
+        else updates[f.key] = v;
+      }
+      return mergeCarrierString(liveConfig[CARRIER_1_KEY], base, updates, removals);
+    }
+
+    function buildCarrier2Merged() {
+      let base = document.getElementById(`inp_${CARRIER_2_KEY}`).value.trim() || null;
+      const updates = {}, removals = [];
+      for (const f of CARRIER_2_FIELDS) {
+        if (f.isBase) continue;
+        const v = document.getElementById(`inp_${f.key}`).value.trim();
+        if (v === "") removals.push(f.key);
+        else updates[f.key] = v;
+      }
+      const pwOn = document.getElementById("togglePlayerWeight").checked;
+      const pwVal = document.getElementById("PerLevelStatsMultiplier_Player_7").value.trim();
+      if (pwOn && pwVal !== "") updates[WEIGHT_PLAYER_KEY] = pwVal;
+      else removals.push(WEIGHT_PLAYER_KEY);
+
+      const dwOn = document.getElementById("toggleDinoWeight").checked;
+      const dwVal = document.getElementById("PerLevelStatsMultiplier_DinoTamed_7").value.trim();
+      if (dwOn && dwVal !== "") updates[WEIGHT_DINO_KEY] = dwVal;
+      else removals.push(WEIGHT_DINO_KEY);
+
+      return mergeCarrierString(liveConfig[CARRIER_2_KEY], base, updates, removals);
+    }
+
+    async function pushAllRates() {
+      try {
+        toast("Pushing rates...", "ok");
+        const m1 = buildCarrier1Merged();
+        const m2 = buildCarrier2Merged();
+        await postSetting(CARRIER_1_KEY, m1);
+        liveConfig[CARRIER_1_KEY] = m1;
+        await postSetting(CARRIER_2_KEY, m2);
+        liveConfig[CARRIER_2_KEY] = m2;
+        toast("All rates pushed", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function pushWeights() {
+      try {
+        toast("Pushing weights...", "ok");
+        const m2 = buildCarrier2Merged();
+        await postSetting(CARRIER_2_KEY, m2);
+        liveConfig[CARRIER_2_KEY] = m2;
+        toast("Weights pushed", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    async function pushAll() {
+      try {
+        toast("Pushing all settings...", "ok");
+        for (const k of STANDALONE_KEYS) {
+          const el = document.getElementById(k);
+          if (el && el.value !== "") {
+            await postSetting(k, el.value);
+            liveConfig[k] = el.value;
+          }
+        }
+        const m1 = buildCarrier1Merged();
+        const m2 = buildCarrier2Merged();
+        await postSetting(CARRIER_1_KEY, m1);
+        liveConfig[CARRIER_1_KEY] = m1;
+        await postSetting(CARRIER_2_KEY, m2);
+        liveConfig[CARRIER_2_KEY] = m2;
+        toast("All settings pushed!", "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    function saveCredentials() {
+      const t = document.getElementById("tokenInput").value.trim();
+      const p = document.getElementById("proxyInput").value.trim();
+      if (t) localStorage.setItem(LS_TOKEN, t);
+      localStorage.setItem(LS_PROXY, p);
+      toast("Saved locally", "ok");
+      if (getToken()) syncLive();
+    }
+
+    function clearSavedToken() {
+      localStorage.removeItem(LS_TOKEN);
+      document.getElementById("tokenInput").value = "";
+      toast("Saved token cleared", "ok");
+    }
+
+    function toggleTokenVis() {
+      const el = document.getElementById("tokenInput");
+      el.type = el.type === "password" ? "text" : "password";
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`tab-${id}`).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    let toastTimer;
+    function toast(msg, type = "") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `toast show ${type}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    initUI();
+  </script>
+</body>
+</html>
