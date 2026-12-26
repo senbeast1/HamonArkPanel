@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#070b14" />
-  <title>ARK Panel • SEN (20158246)</title>
+  <title>ARK Panel • 20158246</title>
   <style>
     :root {
       --bg: #070b14;
@@ -99,8 +99,8 @@
   <div class="app">
     <div class="header">
       <div>
-        <div class="title"><span id="statusDot" class="dot"></span> <span id="serverIdLabel">20158246</span></div>
-        <div id="statusText" class="sub">Ready (SEN presets loaded)</div>
+        <div class="title"><span id="statusDot" class="dot"></span> Server <span id="serverIdLabel">20158246</span></div>
+        <div id="statusText" class="sub">Waiting to sync...</div>
       </div>
       <div class="hdr-actions">
         <button class="btn" onclick="syncLive()">Sync</button>
@@ -108,7 +108,7 @@
       </div>
     </div>
 
-    <!-- BASE SETTINGS -->
+    <!-- BASE -->
     <section id="tab-basic" class="tab active">
       <div class="card">
         <h3>Live Server Status</h3>
@@ -131,118 +131,158 @@
 
       <div class="card">
         <h3>Base Settings</h3>
-        <div class="field"><label>Server name (3–35 chars, no ')</label><input id="serverName" value="SEN" /></div>
-        <div class="field"><label>Description (0–100 chars)</label><input id="serverDescription" value="https://discord.gg/PNCcW9x2Am" /></div>
-        <div class="field"><label>Welcome message (0–70 chars)</label><input id="welcomeMessage" value="Senpai goat" /></div>
-        <div class="field"><label>Welcome title (0–30 chars)</label><input id="welcomeTitle" value="Welcome" /></div>
+        <div class="field"><label>Server name</label><input id="serverName" placeholder="Enter server name" /></div>
+        <div class="field"><label>Description</label><input id="serverDescription" placeholder="Enter description" /></div>
+        <div class="field"><label>Welcome message</label><input id="welcomeMessage" placeholder="Enter welcome message" /></div>
+        <div class="field"><label>Welcome title</label><input id="welcomeTitle" placeholder="Enter welcome title" /></div>
         <div class="toggle"><span>Enable PvP Dungeons</span><input id="enablePvpDungeons" type="checkbox" /></div>
-        <div class="field"><label>Server Information URL</label><input id="serverInfoUrl" value="https://nitra.do/arkurl" /></div>
+        <div class="field"><label>Server Information URL</label><input id="serverInfoUrl" placeholder="https://..." /></div>
         <div class="field">
           <label>Server Region</label>
           <select id="serverRegion">
-            <option value="EU" selected>EU</option>
+            <option value="">Select region</option>
+            <option value="EU">EU</option>
             <option value="NA">NA</option>
             <option value="AP">AP</option>
           </select>
         </div>
-        <div class="field"><label>Server password (0–63 chars)</label><input id="serverPassword" type="password" value="••••" /></div>
-        <div class="field"><label>Admin password (0–63 chars)</label><input id="adminPassword" type="password" value="•••••" /></div>
+        <div class="field"><label>Server password</label><input id="serverPassword" type="password" placeholder="Leave blank for public" /></div>
+        <div class="field"><label>Admin password</label><input id="adminPassword" type="password" placeholder="Enter admin password" /></div>
         <div class="field">
-          <label>Primal Pass Only Slots (0–6)</label>
+          <label>Primal Pass Only Slots</label>
           <select id="primalPassSlots">
-            <option value="Deactivated" selected>Deactivated</option>
+            <option value="">Default / Unset</option>
+            <option value="Deactivated">Deactivated</option>
             <option value="1">1</option><option value="2">2</option><option value="3">3</option>
             <option value="4">4</option><option value="5">5</option><option value="6">6</option>
           </select>
         </div>
-        <div class="field"><label>Server Transfer Secret (0–8 chars)</label><input id="serverTransferSecret" type="password" value="••••" /></div>
+        <div class="field"><label>Server Transfer Secret</label><input id="serverTransferSecret" type="password" placeholder="Enter transfer secret" /></div>
+        <div class="field"><label>Cluster ID</label><input id="clusterId" placeholder="Enter cluster ID" /></div>
+        <div class="toggle"><span>Prevent Tribe / Character Downloads</span><input id="preventDownloadSurvivors" type="checkbox" /></div>
+        <div class="toggle"><span>Prevent Item Downloads</span><input id="preventDownloadItems" type="checkbox" /></div>
+        <div class="toggle"><span>Prevent Dino Downloads</span><input id="preventDownloadDinos" type="checkbox" /></div>
       </div>
     </section>
 
     <!-- GAMEPLAY -->
     <section id="tab-gameplay" class="tab">
       <div class="card">
-        <h3>Gameplay</h3>
-        <div class="toggle"><span>Enable wild Eerie Dino spawns</span><input id="enableEerieDinos" type="checkbox" checked /></div>
+        <h3>Gameplay & Rules</h3>
+        <div class="toggle"><span>Enable wild Eerie Dino spawns</span><input id="enableEerieDinos" type="checkbox" /></div>
         <div class="grid2">
           <div class="field">
             <label>Difficulty</label>
             <select id="difficulty">
-              <option value="Brutal" selected>Brutal</option>
-              <option value="Hard">Hard</option>
-              <option value="Medium">Medium</option>
+              <option value="">Default / Unset</option>
               <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+              <option value="Brutal">Brutal</option>
             </select>
           </div>
-          <div class="field"><label>XP Multiplier (0.5–4)</label><input id="xpMultiplier" type="number" step="0.1" value="15.0" /></div>
+          <div class="field"><label>XP Multiplier</label><input id="xpMultiplier" type="number" step="0.1" placeholder="e.g. 15.0" /></div>
           <div class="field">
             <label>Survival Mode</label>
             <select id="survivalMode">
-              <option value="Casual" selected>Casual</option>
+              <option value="">Default / Unset</option>
+              <option value="Casual">Casual</option>
               <option value="Survivor">Survivor</option>
               <option value="Hardcore">Hardcore</option>
             </select>
           </div>
           <div class="field">
-            <label>Gamerules</label>
+            <label>Gamerules / Mode</label>
             <select id="gameRules">
-              <option value="PvP" selected>PvP</option>
+              <option value="">Default / Unset</option>
+              <option value="PvP">PvP</option>
               <option value="PvE">PvE</option>
               <option value="PvX Clock">PvX Clock</option>
             </select>
           </div>
           <div class="field">
-            <label>Clock Zone Change Frequency (1–4)</label>
+            <label>Clock Zone Change Frequency</label>
             <select id="clockZoneFrequency">
-              <option value="Every hour" selected>Every hour</option>
+              <option value="">Default / Unset</option>
+              <option value="Every hour">Every hour</option>
               <option value="2">2</option><option value="3">3</option><option value="4">4</option>
             </select>
           </div>
           <div class="field">
             <label>Clock Zone Offset</label>
             <select id="clockZoneOffset">
-              <option value="UTC+00:00" selected>(UTC -00:00) UTC</option>
+              <option value="">Default / Unset</option>
+              <option value="UTC+00:00">(UTC -00:00) UTC</option>
               <option value="UTC+05:00">(UTC +05:00) PKT</option>
               <option value="UTC+13:00">(UTC +13:00) NZDT</option>
             </select>
           </div>
         </div>
+        <div class="toggle"><span>Permanent Daytime / Lock Time</span><input id="permanentDaytime" type="checkbox" /></div>
+        <div class="toggle"><span>Allow Floating Damage Text</span><input id="allowFloatingDamageText" type="checkbox" /></div>
+        <div class="toggle"><span>Show Map Player Location</span><input id="mapPlayerLocation" type="checkbox" /></div>
+        <div class="toggle"><span>Allow Third-Person View</span><input id="allowThirdPersonPlayer" type="checkbox" /></div>
+        <div class="toggle"><span>Enable Offline Raid Protection (ORP)</span><input id="enableORP" type="checkbox" /></div>
         <div class="toggle"><span>Disallow Crafting Stations</span><input id="disallowCraftingStations" type="checkbox" /></div>
-        <div class="toggle"><span>Allow Building Near Caves and Obelisks</span><input id="allowCaveBuilding" type="checkbox" checked /></div>
+        <div class="toggle"><span>Allow Building Near Caves and Obelisks</span><input id="allowCaveBuilding" type="checkbox" /></div>
         <div class="toggle"><span>Structure Decay</span><input id="structureDecay" type="checkbox" /></div>
-        <div class="toggle"><span>Disable Auto Tame Unclaim</span><input id="disableAutoTameUnclaim" type="checkbox" checked /></div>
-        <div class="field"><label>Max number of players in tribe (2–24)</label><input id="maxTribePlayers" type="number" min="2" max="24" value="10" /></div>
-        <div class="toggle"><span>Disable weather effects</span><input id="disableWeatherEffects" type="checkbox" checked /></div>
-        <div class="toggle"><span>Disable Friendly Fire (PvP)</span><input id="disableFriendlyFire" type="checkbox" checked /></div>
-        <div class="toggle"><span>Allow Tribe Imprinting</span><input id="allowTribeImprinting" type="checkbox" checked /></div>
-        <div class="toggle"><span>Supply Drops in PvE</span><input id="supplyDropsPve" type="checkbox" checked /></div>
-        <div class="toggle"><span>TEK Supply Drops</span><input id="tekSupplyDrops" type="checkbox" checked /></div>
-        <div class="toggle"><span>Flyer Damage Debuff</span><input id="flyerDamageDebuff" type="checkbox" checked /></div>
+        <div class="toggle"><span>Disable Auto Tame Unclaim</span><input id="disableAutoTameUnclaim" type="checkbox" /></div>
+        <div class="field"><label>Max number of players in tribe</label><input id="maxTribePlayers" type="number" min="1" placeholder="e.g. 10" /></div>
+        <div class="toggle"><span>Disable weather effects</span><input id="disableWeatherEffects" type="checkbox" /></div>
+        <div class="toggle"><span>Disable Friendly Fire (PvP)</span><input id="disableFriendlyFire" type="checkbox" /></div>
+        <div class="toggle"><span>Allow Tribe Imprinting</span><input id="allowTribeImprinting" type="checkbox" /></div>
+        <div class="toggle"><span>Supply Drops in PvE</span><input id="supplyDropsPve" type="checkbox" /></div>
+        <div class="toggle"><span>TEK Supply Drops</span><input id="tekSupplyDrops" type="checkbox" /></div>
+        <div class="toggle"><span>Flyer Damage Debuff</span><input id="flyerDamageDebuff" type="checkbox" /></div>
         <div class="toggle"><span>Flyer Damage Debuff in PVE</span><input id="flyerDamageDebuffPve" type="checkbox" /></div>
       </div>
     </section>
 
-    <!-- MULTIPLIERS -->
+    <!-- RATES & DRAIN -->
     <section id="tab-multipliers" class="tab">
       <div class="card">
-        <h3>Multiplier</h3>
+        <h3>Player Drain & Survival</h3>
         <div class="grid2">
-          <div class="field"><label>Raft & Platform Saddle Building (0–5)</label><input id="raftBuildingMult" type="number" step="0.1" value="20" /></div>
-          <div class="field"><label>New Player XP (0–40000000)</label><input id="newPlayerXp" type="number" value="40000000" /></div>
-          <div class="field"><label>Harvesting Multiplier (0.25–3)</label><input id="harvestingMult" type="number" step="0.05" placeholder="1.0" /></div>
-          <div class="field"><label>Mating Multiplier (0.1–1)</label><input id="matingMult" type="number" step="0.01" value="0.05" /></div>
-          <div class="field"><label>Egg Hatch Speed Multiplier (0.25–5)</label><input id="eggHatchMult" type="number" step="0.1" value="20" /></div>
-          <div class="field"><label>Imprinting Speed (0.25–3)</label><input id="imprintingSpeed" type="number" step="0.1" value="20" /></div>
-          <div class="field"><label>Day time scale (0.25–3)</label><input id="dayTimeScale" type="number" step="0.05" value="3" /></div>
-          <div class="field"><label>Night time scale (0.25–3)</label><input id="nightTimeScale" type="number" step="0.05" value="0.25" /></div>
-          <div class="field"><label>Crop Growth Speed (0.25–5)</label><input id="cropGrowthMult" type="number" step="0.1" value="20" /></div>
-          <div class="field"><label>Resource Respawn (0.25–2)</label><input id="resourceRespawnMult" type="number" step="0.05" value="0.5" /></div>
-          <div class="field"><label>Defecation Multiplier (0.1–5)</label><input id="defecationMult" type="number" step="0.1" value="5" /></div>
-          <div class="field"><label>Flyer Damage Debuff Mult (0–1)</label><input id="flyerDebuffMult" type="number" step="0.05" value="1" /></div>
+          <div class="field"><label>Player Stamina Drain</label><input id="playerStaminaDrainMultiplier" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Player Food Drain</label><input id="playerFoodDrainMultiplier" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Player Water Drain</label><input id="playerWaterDrainMultiplier" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>New Player XP</label><input id="newPlayerXp" type="number" placeholder="e.g. 0" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Character & Dino Weight / Stats</h3>
+        <div class="grid2">
+          <div class="field"><label>Character Weight Multiplier</label><input id="playerWeightMultiplier" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Dino Weight Multiplier</label><input id="dinoWeightMultiplier" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Dino Damage Multiplier</label><input id="dinoDamageMultiplier" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Dino Resistance Multiplier</label><input id="dinoResistanceMultiplier" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Structure Resistance</label><input id="structureResistanceMultiplier" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Turret Damage Multiplier</label><input id="turretDamageMultiplier" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Rates, Breeding & World Multipliers</h3>
+        <div class="grid2">
+          <div class="field"><label>Harvesting Multiplier</label><input id="harvestingMult" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Taming Speed Multiplier</label><input id="tamingSpeedMult" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Mating Multiplier</label><input id="matingMult" type="number" step="0.01" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Egg Hatch Speed Multiplier</label><input id="eggHatchMult" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Baby Mature Speed Multiplier</label><input id="babyMatureMult" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Imprinting Speed</label><input id="imprintingSpeed" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Cuddle Interval Multiplier</label><input id="cuddleIntervalMult" type="number" step="0.01" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Raft & Platform Saddle Building</label><input id="raftBuildingMult" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Day time scale</label><input id="dayTimeScale" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Night time scale</label><input id="nightTimeScale" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Crop Growth Speed</label><input id="cropGrowthMult" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Resource Respawn</label><input id="resourceRespawnMult" type="number" step="0.05" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Defecation Multiplier</label><input id="defecationMult" type="number" step="0.1" placeholder="e.g. 1.0" /></div>
+          <div class="field"><label>Flyer Damage Debuff Mult</label><input id="flyerDebuffMult" type="number" step="0.05" placeholder="e.g. 0.6" /></div>
         </div>
         <div class="field" style="margin-top:8px;">
-          <label>Baby Mature Speed Multiplier / Custom INI String</label>
-          <input id="babyMatureMult" value="1.1PerLevelStatsMultiplier_Player[7]=10.0PerLevelStatsMultiplier_Player[11]=1.1PerLevelStatsMultiplier_Player" />
+          <label>Custom INI / PerLevelStats Overrides</label>
+          <input id="customStatsOverrides" placeholder="Optional custom INI lines" />
         </div>
       </div>
     </section>
@@ -250,12 +290,12 @@
     <!-- EXPORT / IMPORT -->
     <section id="tab-io" class="tab">
       <div class="card">
-        <h3>Export / Import / Reset</h3>
+        <h3>Export / Import / Clear</h3>
         <div class="grid2" style="margin-bottom:8px;">
           <button class="btn primary" onclick="exportJson()">Export JSON</button>
           <button class="btn warn" onclick="importJson()">Import JSON</button>
         </div>
-        <button class="btn danger" style="width:100%; margin-bottom:10px;" onclick="resetSenDefaults()">Reset to SEN Defaults</button>
+        <button class="btn danger" style="width:100%; margin-bottom:10px;" onclick="clearDrafts()">Clear Local Drafts</button>
         <textarea id="ioBox" placeholder="Exported or pasted settings JSON..."></textarea>
       </div>
     </section>
@@ -264,12 +304,19 @@
     <section id="tab-sync" class="tab">
       <div class="card">
         <h3>Nitrado Sync</h3>
-        <div class="field"><label>Service ID</label><input id="serviceId" value="20158246" /></div>
+        <div class="field"><label>Service ID</label><input id="serviceId" placeholder="20158246" /></div>
         <div class="field"><label>Proxy Prefix</label><input id="proxyUrl" /></div>
         <div class="field"><label>Nitrado API Token (local only)</label><input id="nitradoToken" type="password" placeholder="Paste Bearer token" /></div>
         <div class="grid2">
           <button class="btn primary" onclick="saveConfig()">Save Config</button>
           <button class="btn" onclick="syncLive()">Sync Live</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Raw Settings JSON (Synced from Nitrado)</h3>
+        <textarea id="rawSettingsJson" placeholder="Sync Live to inspect raw settings..."></textarea>
+        <div style="margin-top:8px;">
+          <button class="btn warn" onclick="pushRawJson()">Push Raw JSON</button>
         </div>
       </div>
       <div class="card">
@@ -294,14 +341,20 @@
     const IDS = [
       "serverName","serverDescription","welcomeMessage","welcomeTitle","enablePvpDungeons",
       "serverInfoUrl","serverRegion","serverPassword","adminPassword","primalPassSlots",
-      "serverTransferSecret","enableEerieDinos","difficulty","xpMultiplier","survivalMode",
-      "gameRules","clockZoneFrequency","clockZoneOffset","disallowCraftingStations",
-      "allowCaveBuilding","structureDecay","disableAutoTameUnclaim","maxTribePlayers",
-      "disableWeatherEffects","disableFriendlyFire","allowTribeImprinting","supplyDropsPve",
-      "tekSupplyDrops","flyerDamageDebuff","flyerDamageDebuffPve","raftBuildingMult",
-      "newPlayerXp","harvestingMult","matingMult","eggHatchMult","imprintingSpeed",
-      "dayTimeScale","nightTimeScale","cropGrowthMult","resourceRespawnMult",
-      "defecationMult","flyerDebuffMult","babyMatureMult"
+      "serverTransferSecret","clusterId","preventDownloadSurvivors","preventDownloadItems",
+      "preventDownloadDinos","enableEerieDinos","difficulty","xpMultiplier","survivalMode",
+      "gameRules","clockZoneFrequency","clockZoneOffset","permanentDaytime",
+      "allowFloatingDamageText","mapPlayerLocation","allowThirdPersonPlayer","enableORP",
+      "disallowCraftingStations","allowCaveBuilding","structureDecay","disableAutoTameUnclaim",
+      "maxTribePlayers","disableWeatherEffects","disableFriendlyFire","allowTribeImprinting",
+      "supplyDropsPve","tekSupplyDrops","flyerDamageDebuff","flyerDamageDebuffPve",
+      "playerStaminaDrainMultiplier","playerFoodDrainMultiplier","playerWaterDrainMultiplier",
+      "newPlayerXp","playerWeightMultiplier","dinoWeightMultiplier","dinoDamageMultiplier",
+      "dinoResistanceMultiplier","structureResistanceMultiplier","turretDamageMultiplier",
+      "harvestingMult","tamingSpeedMult","matingMult","eggHatchMult","babyMatureMult",
+      "imprintingSpeed","cuddleIntervalMult","raftBuildingMult","dayTimeScale",
+      "nightTimeScale","cropGrowthMult","resourceRespawnMult","defecationMult",
+      "flyerDebuffMult","customStatsOverrides"
     ];
 
     function log(msg) {
@@ -314,6 +367,9 @@
       document.getElementById("tab-" + name).classList.add("active");
       if (btn) btn.classList.add("active");
     }
+    function getServiceId() {
+      return (document.getElementById("serviceId").value || localStorage.getItem("ark_service_id") || "20158246").trim();
+    }
     function collectState() {
       const obj = {};
       for (const id of IDS) {
@@ -325,17 +381,16 @@
     function applyState(obj) {
       for (const [id, val] of Object.entries(obj || {})) {
         const el = document.getElementById(id);
-        if (!el) continue;
+        if (!el || val === undefined || val === null) continue;
         if (el.type === "checkbox") el.checked = Boolean(val);
-        else el.value = val;
+        else el.value = String(val);
       }
     }
     function saveDrafts() {
-      const sid = (document.getElementById("serviceId").value || "20158246").trim();
-      localStorage.setItem("sen_draft_" + sid, JSON.stringify(collectState()));
+      localStorage.setItem("sen_draft_" + getServiceId(), JSON.stringify(collectState()));
     }
     function saveConfig() {
-      const sid = (document.getElementById("serviceId").value || "20158246").trim();
+      const sid = getServiceId();
       const proxy = (document.getElementById("proxyUrl").value || DEFAULT_PROXY).trim();
       const token = document.getElementById("nitradoToken").value.trim();
       localStorage.setItem("ark_service_id", sid);
@@ -343,28 +398,27 @@
       localStorage.setItem("ark_token", token);
       document.getElementById("serverIdLabel").textContent = sid;
       saveDrafts();
-      log("Saved config & drafts.");
+      log("Saved config & drafts for " + sid + ".");
     }
     function exportJson() {
-      const json = JSON.stringify(collectState(), null, 2);
-      document.getElementById("ioBox").value = json;
-      log("Exported state to box.");
+      document.getElementById("ioBox").value = JSON.stringify(collectState(), null, 2);
+      log("Exported current field state.");
     }
     function importJson() {
       try {
         applyState(JSON.parse(document.getElementById("ioBox").value));
         saveDrafts();
-        log("Imported JSON state.");
+        log("Imported JSON into fields.");
       } catch (e) {
         log("Import error: " + e.message);
       }
     }
-    function resetSenDefaults() {
-      localStorage.removeItem("sen_draft_" + (document.getElementById("serviceId").value || "20158246").trim());
+    function clearDrafts() {
+      localStorage.removeItem("sen_draft_" + getServiceId());
       location.reload();
     }
     async function api(path, method = "GET", body = null) {
-      const sid = (document.getElementById("serviceId").value || "20158246").trim();
+      const sid = getServiceId();
       const proxy = (document.getElementById("proxyUrl").value || DEFAULT_PROXY).trim();
       const token = (document.getElementById("nitradoToken").value || localStorage.getItem("ark_token") || UNIVERSAL_TOKEN).trim();
       if (!token) throw new Error("Add your Nitrado Bearer token in Sync.");
@@ -379,18 +433,47 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.message || text.slice(0, 160)}`);
       return data;
     }
+    function mapLiveSettings(settings) {
+      const g = settings?.general || {};
+      const pairs = [
+        ["serverName", g["server-name"] ?? g.servername],
+        ["serverDescription", g["server-description"] ?? g.description],
+        ["welcomeMessage", g.motd ?? g["welcome-message"]],
+        ["serverPassword", g["server-password"]],
+        ["adminPassword", g["admin-password"]],
+        ["serverTransferSecret", g["server-transfer-secret"] ?? g.serverTransferSecret],
+        ["clusterId", g["cluster-id"] ?? g.clusterId],
+        ["xpMultiplier", g["xp-multiplier"] ?? g.xpMultiplier],
+        ["maxTribePlayers", g["max-tribe-players"] ?? g.maxTribePlayers]
+      ];
+      for (const [id, val] of pairs) {
+        if (val !== undefined && val !== null && String(val) !== "") {
+          const el = document.getElementById(id);
+          if (el) el.value = String(val);
+        }
+      }
+    }
     async function syncLive() {
       saveDrafts();
       document.getElementById("statusText").textContent = "Syncing...";
       try {
-        const srv = await api("/gameservers");
+        const [srv, cfg] = await Promise.all([
+          api("/gameservers"),
+          api("/gameservers/settings").catch(() => null)
+        ]);
         const gs = srv?.data?.gameserver || {};
         document.getElementById("stPlayers").textContent = gs.query?.player_current ?? "-";
         document.getElementById("stSlots").textContent = gs.slots ?? "-";
         document.getElementById("stMap").textContent = gs.query?.map ?? "-";
         document.getElementById("statusText").textContent = `Online • ${gs.status || "synced"}`;
         document.getElementById("statusDot").classList.add("ok");
-        log("Synced live server status.");
+
+        const settings = cfg?.data?.settings;
+        if (settings) {
+          document.getElementById("rawSettingsJson").value = JSON.stringify(settings, null, 2);
+          mapLiveSettings(settings);
+        }
+        log("Synced live server " + getServiceId() + ".");
       } catch (e) {
         document.getElementById("statusText").textContent = "Sync failed";
         document.getElementById("statusDot").classList.remove("ok");
@@ -398,18 +481,32 @@
       }
     }
     async function powerAction(action, force = false) {
-      const sid = (document.getElementById("serviceId").value || "20158246").trim();
+      const sid = getServiceId();
       if (!confirm(`${force ? "FORCE " : ""}${action} server ${sid}?`)) return;
       try {
         await api(`/gameservers/${action}`, "POST", force ? { force: true } : {});
         log(`Triggered ${action}.`);
       } catch (e) { log("Power error: " + e.message); }
     }
+    async function pushRawJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById("rawSettingsJson").value);
+        await api("/gameservers/settings", "POST", parsed);
+        log("Pushed raw settings JSON.");
+      } catch (e) { log("Raw JSON push error: " + e.message); }
+    }
     async function pushAll() {
       saveDrafts();
+      const state = collectState();
+      const general = {};
+      if (state.serverName) general["server-name"] = state.serverName;
+      if (state.serverDescription) general["server-description"] = state.serverDescription;
+      if (state.welcomeMessage) general["motd"] = state.welcomeMessage;
+      if (state.serverPassword) general["server-password"] = state.serverPassword;
+      if (state.adminPassword) general["admin-password"] = state.adminPassword;
       try {
-        await api("/gameservers/settings", "POST", { general: collectState() });
-        log("Pushed SEN settings payload.");
+        await api("/gameservers/settings", "POST", { general });
+        log("Pushed general settings; saved full draft locally.");
       } catch (e) { log("Push error: " + e.message); }
     }
 
