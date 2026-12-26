@@ -40,16 +40,16 @@
       background: rgba(7, 11, 20, 0.92); backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--card-border);
       padding: 12px 14px; margin: -14px -14px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); }
     .dot.ok { background: var(--green); }
     .sub { font-size: 12px; color: var(--muted); }
-    .hdr-actions { display: flex; gap: 8px; }
+    .hdr-actions { display: flex; gap: 6px; align-items: center; }
     .btn {
       border: 1px solid var(--card-border); background: rgba(30, 41, 59, 0.9);
-      color: var(--text); border-radius: 11px; padding: 8px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+      color: var(--text); border-radius: 11px; padding: 8px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
       white-space: nowrap;
     }
     .btn.primary { background: var(--cyan); color: #04101d; border-color: transparent; }
@@ -70,7 +70,7 @@
       width: 100%; background: rgba(2, 6, 23, 0.8); color: var(--text);
       border: 1px solid var(--card-border); border-radius: 11px; padding: 10px 11px; font-size: 13px;
     }
-    textarea { min-height: 120px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    textarea { min-height: 140px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .toggle {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 12px; border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 8px;
@@ -105,27 +105,32 @@
     <div class="header">
       <div>
         <div class="title"><span id="statusDot" class="dot"></span> Server <span id="serverIdLabel">20158246</span></div>
-        <div id="statusText" class="sub">Waiting to sync...</div>
+        <div id="statusText" class="sub" data-i18n="waitingSync">Waiting to sync...</div>
       </div>
       <div class="hdr-actions">
-        <button class="btn" onclick="syncLive()">Sync</button>
-        <button class="btn danger" onclick="pushAll()">Push All</button>
+        <select id="langSelect" class="btn" onchange="setLang(this.value)" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="uk">UK</option>
+          <option value="ru">RU</option>
+        </select>
+        <button class="btn" onclick="syncLive()" data-i18n="sync">Sync</button>
+        <button class="btn danger" onclick="pushAll()" data-i18n="pushAll">Push All</button>
       </div>
     </div>
 
     <!-- BASE -->
     <section id="tab-basic" class="tab active">
       <div class="card">
-        <h3>Live Server Status</h3>
+        <h3 data-i18n="liveStatus">Live Server Status</h3>
         <div class="status-grid">
-          <div class="stat"><b id="stPlayers">-</b><span>Players</span></div>
-          <div class="stat"><b id="stSlots">-</b><span>Slots</span></div>
-          <div class="stat"><b id="stMap">-</b><span>Map</span></div>
+          <div class="stat"><b id="stPlayers">-</b><span data-i18n="players">Players</span></div>
+          <div class="stat"><b id="stSlots">-</b><span data-i18n="slots">Slots</span></div>
+          <div class="stat"><b id="stMap">-</b><span data-i18n="map">Map</span></div>
         </div>
       </div>
 
       <div class="card">
-        <h3>Power Controls</h3>
+        <h3 data-i18n="powerControls">Power Controls</h3>
         <div class="grid2">
           <button class="btn primary" onclick="powerAction('restart')">Restart</button>
           <button class="btn warn" onclick="powerAction('stop')">Stop</button>
@@ -135,78 +140,71 @@
       </div>
 
       <div class="card">
-        <h3>Base Settings</h3>
+        <h3 data-i18n="baseSettings">Base Settings</h3>
         <div class="field">
-          <label>Server name</label>
-          <div class="input-row"><input id="serverName" data-api="server-name" placeholder="Enter server name" /><button class="btn mini primary" onclick="saveOne('serverName')">Save</button></div>
+          <label>Server name (GameUserSettings.SessionName)</label>
+          <div class="input-row"><input id="serverName" data-sec="GameUserSettings" data-key="SessionName" placeholder="PRV HAMON" /><button class="btn mini primary" onclick="saveOne('serverName')" data-i18n="save">Save</button></div>
         </div>
         <div class="field">
-          <label>Description</label>
-          <div class="input-row"><input id="serverDescription" data-api="server-description" placeholder="Enter description" /><button class="btn mini primary" onclick="saveOne('serverDescription')">Save</button></div>
+          <label>Description (GameUserSettings.SessionDescription)</label>
+          <div class="input-row"><input id="serverDescription" data-sec="GameUserSettings" data-key="SessionDescription" placeholder="Server description" /><button class="btn mini primary" onclick="saveOne('serverDescription')" data-i18n="save">Save</button></div>
         </div>
         <div class="field">
-          <label>Welcome message</label>
-          <div class="input-row"><input id="welcomeMessage" data-api="motd" placeholder="Enter welcome message" /><button class="btn mini primary" onclick="saveOne('welcomeMessage')">Save</button></div>
+          <label>Welcome message (Gameini.WelcomeMessage)</label>
+          <div class="input-row"><input id="welcomeMessage" data-sec="Gameini" data-key="WelcomeMessage" placeholder="Welcome message" /><button class="btn mini primary" onclick="saveOne('welcomeMessage')" data-i18n="save">Save</button></div>
         </div>
         <div class="field">
-          <label>Welcome title</label>
-          <div class="input-row"><input id="welcomeTitle" data-api="welcome-title" placeholder="Enter welcome title" /><button class="btn mini primary" onclick="saveOne('welcomeTitle')">Save</button></div>
+          <label>Welcome title (Gameini.WelcomeTitle)</label>
+          <div class="input-row"><input id="welcomeTitle" data-sec="Gameini" data-key="WelcomeTitle" placeholder="Welcome title" /><button class="btn mini primary" onclick="saveOne('welcomeTitle')" data-i18n="save">Save</button></div>
         </div>
         <div class="toggle">
           <span>Enable PvP Dungeons</span>
-          <div class="toggle-right"><input id="enablePvpDungeons" data-api="enable-pvp-dungeons" type="checkbox" /><button class="btn mini primary" onclick="saveOne('enablePvpDungeons')">Save</button></div>
+          <div class="toggle-right"><input id="enablePvpDungeons" data-sec="Gameini" data-key="AllowPVPDungeon" type="checkbox" /><button class="btn mini primary" onclick="saveOne('enablePvpDungeons')" data-i18n="save">Save</button></div>
         </div>
         <div class="field">
-          <label>Server Information URL</label>
-          <div class="input-row"><input id="serverInfoUrl" data-api="server-info-url" placeholder="https://..." /><button class="btn mini primary" onclick="saveOne('serverInfoUrl')">Save</button></div>
+          <label>Server Information URL (GameUserSettings.SessionInfoURL)</label>
+          <div class="input-row"><input id="serverInfoUrl" data-sec="GameUserSettings" data-key="SessionInfoURL" placeholder="https://..." /><button class="btn mini primary" onclick="saveOne('serverInfoUrl')" data-i18n="save">Save</button></div>
         </div>
         <div class="field">
-          <label>Server Region</label>
+          <label>Server Region (Gameini.Region)</label>
           <div class="input-row">
-            <select id="serverRegion" data-api="region">
+            <select id="serverRegion" data-sec="Gameini" data-key="Region">
               <option value="">Select region</option><option value="EU">EU</option><option value="NA">NA</option><option value="AP">AP</option>
             </select>
-            <button class="btn mini primary" onclick="saveOne('serverRegion')">Save</button>
+            <button class="btn mini primary" onclick="saveOne('serverRegion')" data-i18n="save">Save</button>
           </div>
         </div>
         <div class="field">
-          <label>Server password (shown)</label>
+          <label>Server password (GameUserSettings.ServerPassword)</label>
           <div class="input-row secret">
-            <input id="serverPassword" data-api="server-password" type="text" placeholder="Leave blank for public" />
-            <button class="btn mini" onclick="toggleSecret('serverPassword', this)">Hide</button>
-            <button class="btn mini primary" onclick="saveOne('serverPassword')">Save</button>
+            <input id="serverPassword" data-sec="GameUserSettings" data-key="ServerPassword" type="text" placeholder="Leave blank for public" />
+            <button class="btn mini" onclick="toggleSecret('serverPassword', this)" data-i18n="hide">Hide</button>
+            <button class="btn mini primary" onclick="saveOne('serverPassword')" data-i18n="save">Save</button>
           </div>
         </div>
         <div class="field">
-          <label>Admin password (shown)</label>
+          <label>Admin password (config.admin-password)</label>
           <div class="input-row secret">
-            <input id="adminPassword" data-api="admin-password" type="text" placeholder="Enter admin password" />
-            <button class="btn mini" onclick="toggleSecret('adminPassword', this)">Hide</button>
-            <button class="btn mini primary" onclick="saveOne('adminPassword')">Save</button>
+            <input id="adminPassword" data-sec="config" data-key="admin-password" type="text" placeholder="Enter admin password" />
+            <button class="btn mini" onclick="toggleSecret('adminPassword', this)" data-i18n="hide">Hide</button>
+            <button class="btn mini primary" onclick="saveOne('adminPassword')" data-i18n="save">Save</button>
           </div>
         </div>
         <div class="field">
-          <label>Primal Pass Only Slots</label>
-          <div class="input-row">
-            <select id="primalPassSlots" data-api="primal-pass-slots">
-              <option value="">Default / Unset</option><option value="Deactivated">Deactivated</option>
-              <option value="1">1</option><option value="2">2</option><option value="3">3</option>
-              <option value="4">4</option><option value="5">5</option><option value="6">6</option>
-            </select>
-            <button class="btn mini primary" onclick="saveOne('primalPassSlots')">Save</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>Server Transfer Secret (shown)</label>
+          <label>Server Admin Password (GameUserSettings.ServerAdminPassword)</label>
           <div class="input-row secret">
-            <input id="serverTransferSecret" data-api="server-transfer-secret" type="text" placeholder="Enter transfer secret" />
-            <button class="btn mini" onclick="toggleSecret('serverTransferSecret', this)">Hide</button>
-            <button class="btn mini primary" onclick="saveOne('serverTransferSecret')">Save</button>
+            <input id="serverAdminPassword" data-sec="GameUserSettings" data-key="ServerAdminPassword" type="text" placeholder="Enter server admin password" />
+            <button class="btn mini" onclick="toggleSecret('serverAdminPassword', this)" data-i18n="hide">Hide</button>
+            <button class="btn mini primary" onclick="saveOne('serverAdminPassword')" data-i18n="save">Save</button>
           </div>
         </div>
         <div class="field">
-          <label>Cluster ID</label>
-          <div class="input-row"><input id="clusterId" data-api="cluster-id" placeholder="Enter cluster ID" /><button class="btn mini primary" onclick="saveOne('clusterId')">Save</button></div>
+          <label>Server Transfer Secret (GameUserSettings.ServerTransferSecret)</label>
+          <div class="input-row secret">
+            <input id="serverTransferSecret" data-sec="GameUserSettings" data-key="ServerTransferSecret" type="text" placeholder="Enter transfer secret" />
+            <button class="btn mini" onclick="toggleSecret('serverTransferSecret', this)" data-i18n="hide">Hide</button>
+            <button class="btn mini primary" onclick="saveOne('serverTransferSecret')" data-i18n="save">Save</button>
+          </div>
         </div>
       </div>
     </section>
@@ -214,51 +212,39 @@
     <!-- GAMEPLAY -->
     <section id="tab-gameplay" class="tab">
       <div class="card">
-        <h3>Gameplay & Rules</h3>
-        <div class="toggle"><span>Enable wild Eerie Dino spawns</span><div class="toggle-right"><input id="enableEerieDinos" data-api="enable-eerie-dinos" type="checkbox" /><button class="btn mini primary" onclick="saveOne('enableEerieDinos')">Save</button></div></div>
-        <div class="field"><label>Difficulty</label><div class="input-row"><select id="difficulty" data-api="difficulty"><option value="">Default / Unset</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option><option value="Brutal">Brutal</option></select><button class="btn mini primary" onclick="saveOne('difficulty')">Save</button></div></div>
-        <div class="field"><label>XP Multiplier</label><div class="input-row"><input id="xpMultiplier" data-api="xp-multiplier" type="number" step="0.1" placeholder="e.g. 15.0" /><button class="btn mini primary" onclick="saveOne('xpMultiplier')">Save</button></div></div>
-        <div class="field"><label>Survival Mode</label><div class="input-row"><select id="survivalMode" data-api="survival-mode"><option value="">Default / Unset</option><option value="Casual">Casual</option><option value="Survivor">Survivor</option><option value="Hardcore">Hardcore</option></select><button class="btn mini primary" onclick="saveOne('survivalMode')">Save</button></div></div>
-        <div class="field"><label>Gamerules / Mode</label><div class="input-row"><select id="gameRules" data-api="game-rules"><option value="">Default / Unset</option><option value="PvP">PvP</option><option value="PvE">PvE</option><option value="PvX Clock">PvX Clock</option></select><button class="btn mini primary" onclick="saveOne('gameRules')">Save</button></div></div>
-        <div class="field"><label>Clock Zone Change Frequency</label><div class="input-row"><select id="clockZoneFrequency" data-api="clock-zone-frequency"><option value="">Default / Unset</option><option value="Every hour">Every hour</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select><button class="btn mini primary" onclick="saveOne('clockZoneFrequency')">Save</button></div></div>
-        <div class="field"><label>Clock Zone Offset</label><div class="input-row"><select id="clockZoneOffset" data-api="clock-zone-offset"><option value="">Default / Unset</option><option value="UTC+00:00">(UTC -00:00) UTC</option><option value="UTC+05:00">(UTC +05:00) PKT</option><option value="UTC+13:00">(UTC +13:00) NZDT</option></select><button class="btn mini primary" onclick="saveOne('clockZoneOffset')">Save</button></div></div>
+        <h3 data-i18n="gameplayRules">Gameplay & Rules</h3>
+        <div class="toggle"><span>Wild Eerie Dino Spawns</span><div class="toggle-right"><input id="enableEerieDinos" data-sec="Gameini" data-key="WildDinosSpawnEery" type="checkbox" /><button class="btn mini primary" onclick="saveOne('enableEerieDinos')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Difficulty</label><div class="input-row"><select id="difficulty" data-sec="Gameini" data-key="Difficulty"><option value="">Default / Unset</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option><option value="Brutal">Brutal</option></select><button class="btn mini primary" onclick="saveOne('difficulty')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>XP Multiplier (Gameini.xpmultiplier)</label><div class="input-row"><input id="xpMultiplier" data-sec="Gameini" data-key="xpmultiplier" type="number" step="0.1" placeholder="4" /><button class="btn mini primary" onclick="saveOne('xpMultiplier')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Survival Mode</label><div class="input-row"><select id="survivalMode" data-sec="Gameini" data-key="SurviveModeOverride"><option value="">Default / Unset</option><option value="Casual">Casual</option><option value="Survivor">Survivor</option><option value="Hardcore">Hardcore</option></select><button class="btn mini primary" onclick="saveOne('survivalMode')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Server Rules</label><div class="input-row"><select id="gameRules" data-sec="GameUserSettings" data-key="ServerRules"><option value="">Default / Unset</option><option value="PvP">PvP</option><option value="PvE">PvE</option><option value="PVX_Clock">PVX_Clock</option></select><button class="btn mini primary" onclick="saveOne('gameRules')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Clock Zone Speed Multiplier</label><div class="input-row"><input id="clockZoneSpeed" data-sec="Gameini" data-key="PVX_Clock_SpeedMultiplier" type="number" step="1" placeholder="2" /><button class="btn mini primary" onclick="saveOne('clockZoneSpeed')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Clock Zone Minute Offset</label><div class="input-row"><input id="clockZoneOffset" data-sec="Gameini" data-key="PVX_Clock_MinuteOffset" type="number" step="1" placeholder="0" /><button class="btn mini primary" onclick="saveOne('clockZoneOffset')" data-i18n="save">Save</button></div></div>
       </div>
     </section>
 
-    <!-- RATES, DRAIN & WEIGHT -->
+    <!-- RATES -->
     <section id="tab-multipliers" class="tab">
       <div class="card">
-        <h3>Player Drain & Survival</h3>
-        <div class="field"><label>Player Stamina Drain</label><div class="input-row"><input id="playerStaminaDrainMultiplier" data-api="player-stamina-drain-multiplier" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('playerStaminaDrainMultiplier')">Save</button></div></div>
-        <div class="field"><label>Player Food Drain</label><div class="input-row"><input id="playerFoodDrainMultiplier" data-api="player-food-drain-multiplier" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('playerFoodDrainMultiplier')">Save</button></div></div>
-        <div class="field"><label>Player Water Drain</label><div class="input-row"><input id="playerWaterDrainMultiplier" data-api="player-water-drain-multiplier" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('playerWaterDrainMultiplier')">Save</button></div></div>
-        <div class="field"><label>New Player XP</label><div class="input-row"><input id="newPlayerXp" data-api="new-player-xp" type="number" placeholder="e.g. 0" /><button class="btn mini primary" onclick="saveOne('newPlayerXp')">Save</button></div></div>
-      </div>
-
-      <div class="card">
-        <h3>Character & Dino Weight / Stats</h3>
-        <div class="field"><label>Character Weight Multiplier</label><div class="input-row"><input id="playerWeightMultiplier" data-api="player-weight-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('playerWeightMultiplier')">Save</button></div></div>
-        <div class="field"><label>Dino Weight Multiplier</label><div class="input-row"><input id="dinoWeightMultiplier" data-api="dino-weight-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('dinoWeightMultiplier')">Save</button></div></div>
-        <div class="field"><label>Dino Damage Multiplier</label><div class="input-row"><input id="dinoDamageMultiplier" data-api="dino-damage-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('dinoDamageMultiplier')">Save</button></div></div>
+        <h3>Player & Survival</h3>
+        <div class="field"><label>New Player XP</label><div class="input-row"><input id="newPlayerXp" data-sec="Gameini" data-key="NewPlayerXP" type="number" placeholder="40000000" /><button class="btn mini primary" onclick="saveOne('newPlayerXp')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Max Tribe Players</label><div class="input-row"><input id="maxTribePlayers" data-sec="Gameini" data-key="MaxNumberOfPlayersInTribe" type="number" placeholder="4" /><button class="btn mini primary" onclick="saveOne('maxTribePlayers')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Platform Saddle Structure Mult</label><div class="input-row"><input id="platformMult" data-sec="GameUserSettings" data-key="PerPlatformMaxStructuresMultiplier" type="number" step="0.1" placeholder="5" /><button class="btn mini primary" onclick="saveOne('platformMult')" data-i18n="save">Save</button></div></div>
       </div>
 
       <div class="card">
         <h3>Rates, Breeding & World Multipliers</h3>
-        <div class="field"><label>Harvesting Multiplier</label><div class="input-row"><input id="harvestingMult" data-api="harvesting-multiplier" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('harvestingMult')">Save</button></div></div>
-        <div class="field"><label>Taming Speed Multiplier</label><div class="input-row"><input id="tamingSpeedMult" data-api="taming-speed-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('tamingSpeedMult')">Save</button></div></div>
-        <div class="field"><label>Mating Multiplier</label><div class="input-row"><input id="matingMult" data-api="mating-multiplier" type="number" step="0.01" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('matingMult')">Save</button></div></div>
-        <div class="field"><label>Egg Hatch Speed Multiplier</label><div class="input-row"><input id="eggHatchMult" data-api="egg-hatch-speed-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('eggHatchMult')">Save</button></div></div>
-        <div class="field"><label>Baby Mature Speed Multiplier</label><div class="input-row"><input id="babyMatureMult" data-api="baby-mature-speed-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('babyMatureMult')">Save</button></div></div>
-        <div class="field"><label>Imprinting Speed</label><div class="input-row"><input id="imprintingSpeed" data-api="imprinting-speed" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('imprintingSpeed')">Save</button></div></div>
-        <div class="field"><label>Cuddle Interval Multiplier</label><div class="input-row"><input id="cuddleIntervalMult" data-api="cuddle-interval-multiplier" type="number" step="0.01" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('cuddleIntervalMult')">Save</button></div></div>
-        <div class="field"><label>Raft & Platform Saddle Building</label><div class="input-row"><input id="raftBuildingMult" data-api="raft-building-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('raftBuildingMult')">Save</button></div></div>
-        <div class="field"><label>Day time scale</label><div class="input-row"><input id="dayTimeScale" data-api="day-time-scale" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('dayTimeScale')">Save</button></div></div>
-        <div class="field"><label>Night time scale</label><div class="input-row"><input id="nightTimeScale" data-api="night-time-scale" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('nightTimeScale')">Save</button></div></div>
-        <div class="field"><label>Crop Growth Speed</label><div class="input-row"><input id="cropGrowthMult" data-api="crop-growth-speed-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('cropGrowthMult')">Save</button></div></div>
-        <div class="field"><label>Resource Respawn</label><div class="input-row"><input id="resourceRespawnMult" data-api="resource-respawn-multiplier" type="number" step="0.05" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('resourceRespawnMult')">Save</button></div></div>
-        <div class="field"><label>Defecation Multiplier</label><div class="input-row"><input id="defecationMult" data-api="defecation-multiplier" type="number" step="0.1" placeholder="e.g. 1.0" /><button class="btn mini primary" onclick="saveOne('defecationMult')">Save</button></div></div>
-        <div class="field"><label>Flyer Damage Debuff Mult</label><div class="input-row"><input id="flyerDebuffMult" data-api="flyer-damage-debuff-multiplier" type="number" step="0.05" placeholder="e.g. 0.6" /><button class="btn mini primary" onclick="saveOne('flyerDebuffMult')">Save</button></div></div>
-        <div class="field"><label>Custom INI / PerLevelStats Overrides</label><div class="input-row"><input id="customStatsOverrides" data-api="custom-ini-overrides" placeholder="Optional custom INI lines" /><button class="btn mini primary" onclick="saveOne('customStatsOverrides')">Save</button></div></div>
+        <div class="field"><label>Harvesting Multiplier</label><div class="input-row"><input id="harvestingMult" data-sec="GameUserSettings" data-key="HarvestAmountMultiplier" type="number" step="0.05" placeholder="3" /><button class="btn mini primary" onclick="saveOne('harvestingMult')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Mating Interval Multiplier</label><div class="input-row"><input id="matingMult" data-sec="GameUserSettings" data-key="MatingIntervalMultiplier" type="number" step="0.05" placeholder="1.0" /><button class="btn mini primary" onclick="saveOne('matingMult')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Egg Hatch Speed Multiplier</label><div class="input-row"><input id="eggHatchMult" data-sec="GameUserSettings" data-key="EggHatchSpeedMultiplier" type="number" step="0.1" placeholder="5" /><button class="btn mini primary" onclick="saveOne('eggHatchMult')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Baby Mature Speed Multiplier</label><div class="input-row"><input id="babyMatureMult" data-sec="GameUserSettings" data-key="BabyMatureSpeedMultiplier" type="number" step="0.1" placeholder="5" /><button class="btn mini primary" onclick="saveOne('babyMatureMult')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Imprinting Speed Scale</label><div class="input-row"><input id="imprintingSpeed" data-sec="Gameini" data-key="BabyImprintingSpeedScale" type="number" step="0.1" placeholder="3" /><button class="btn mini primary" onclick="saveOne('imprintingSpeed')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Day Time Speed Scale</label><div class="input-row"><input id="dayTimeScale" data-sec="GameUserSettings" data-key="DayTimeSpeedScale" type="number" step="0.05" placeholder="0.5" /><button class="btn mini primary" onclick="saveOne('dayTimeScale')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Night Time Speed Scale</label><div class="input-row"><input id="nightTimeScale" data-sec="GameUserSettings" data-key="NightTimeSpeedScale" type="number" step="0.05" placeholder="3" /><button class="btn mini primary" onclick="saveOne('nightTimeScale')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Crop Growth Speed Multiplier</label><div class="input-row"><input id="cropGrowthMult" data-sec="GameUserSettings" data-key="CropGrowthSpeedMultiplier" type="number" step="0.1" placeholder="5" /><button class="btn mini primary" onclick="saveOne('cropGrowthMult')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Resource Respawn Period Mult</label><div class="input-row"><input id="resourceRespawnMult" data-sec="GameUserSettings" data-key="ResourcesRespawnPeriodMultiplier" type="number" step="0.05" placeholder="0.25" /><button class="btn mini primary" onclick="saveOne('resourceRespawnMult')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Poop Interval Multiplier</label><div class="input-row"><input id="poopMult" data-sec="GameUserSettings" data-key="PoopIntervalMultiplier" type="number" step="0.1" placeholder="2.0" /><button class="btn mini primary" onclick="saveOne('poopMult')" data-i18n="save">Save</button></div></div>
+        <div class="field"><label>Flyer Damage Buff Max Speed</label><div class="input-row"><input id="flyerDebuffMult" data-sec="Gameini" data-key="FlyerDamageBuffMaxSpeed" type="number" step="0.05" placeholder="0.6" /><button class="btn mini primary" onclick="saveOne('flyerDebuffMult')" data-i18n="save">Save</button></div></div>
       </div>
     </section>
 
@@ -285,13 +271,13 @@
           <label>Nitrado API Token (local only)</label>
           <div class="input-row secret">
             <input id="nitradoToken" type="password" placeholder="Paste Bearer token" />
-            <button class="btn mini" onclick="toggleSecret('nitradoToken', this)">Show</button>
-            <button class="btn mini primary" onclick="saveConfig()">Save</button>
+            <button class="btn mini" onclick="toggleSecret('nitradoToken', this)" data-i18n="show">Show</button>
+            <button class="btn mini primary" onclick="saveConfig()" data-i18n="save">Save</button>
           </div>
         </div>
         <div class="grid2">
           <button class="btn primary" onclick="saveConfig()">Save Config</button>
-          <button class="btn" onclick="syncLive()">Sync Live</button>
+          <button class="btn" onclick="syncLive()" data-i18n="sync">Sync Live</button>
         </div>
       </div>
       <div class="card">
@@ -309,17 +295,53 @@
   </div>
 
   <nav class="nav">
-    <button class="active" onclick="switchTab('basic', this)">Base</button>
-    <button onclick="switchTab('gameplay', this)">Game</button>
-    <button onclick="switchTab('multipliers', this)">Rates</button>
-    <button onclick="switchTab('io', this)">I/O</button>
-    <button onclick="switchTab('sync', this)">Sync</button>
+    <button class="active" onclick="switchTab('basic', this)" data-i18n="tabBase">Base</button>
+    <button onclick="switchTab('gameplay', this)" data-i18n="tabGame">Game</button>
+    <button onclick="switchTab('multipliers', this)" data-i18n="tabRates">Rates</button>
+    <button onclick="switchTab('io', this)" data-i18n="tabIO">I/O</button>
+    <button onclick="switchTab('sync', this)" data-i18n="tabSync">Sync</button>
   </nav>
 
   <script>
     const DEFAULT_PROXY = "https://arkproxy.gingahagana535.workers.dev/?url=";
     const UNIVERSAL_TOKEN = "";
 
+    const I18N = {
+      en: {
+        sync: "Sync", pushAll: "Push All", save: "Save", show: "Show", hide: "Hide",
+        tabBase: "Base", tabGame: "Game", tabRates: "Rates", tabIO: "I/O", tabSync: "Sync",
+        baseSettings: "Base Settings", powerControls: "Power Controls", gameplayRules: "Gameplay & Rules",
+        liveStatus: "Live Server Status", players: "Players", slots: "Slots", map: "Map",
+        waitingSync: "Waiting to sync..."
+      },
+      uk: {
+        sync: "Синхр.", pushAll: "Надіслати все", save: "Зберегти", show: "Показати", hide: "Сховати",
+        tabBase: "Основа", tabGame: "Гра", tabRates: "Рейти", tabIO: "І/Е", tabSync: "Синхр.",
+        baseSettings: "Базові налаштування", powerControls: "Керування живленням", gameplayRules: "Правила гри",
+        liveStatus: "Статус сервера", players: "Гравці", slots: "Слоти", map: "Карта",
+        waitingSync: "Очікування синхронізації..."
+      },
+      ru: {
+        sync: "Синхр.", pushAll: "Отправить всё", save: "Сохранить", show: "Показать", hide: "Скрыть",
+        tabBase: "Основа", tabGame: "Игра", tabRates: "Рейты", tabIO: "И/Э", tabSync: "Синхр.",
+        baseSettings: "Базовые настройки", powerControls: "Управление питанием", gameplayRules: "Правила игры",
+        liveStatus: "Статус сервера", players: "Игроки", slots: "Слоты", map: "Карта",
+        waitingSync: "Ожидание синхронизации..."
+      }
+    };
+
+    function applyLang(lang) {
+      const dict = I18N[lang] || I18N.en;
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+    function setLang(lang) {
+      localStorage.setItem("ark_lang", lang);
+      applyLang(lang);
+    }
     function log(msg) {
       const el = document.getElementById("logBox");
       el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + el.textContent;
@@ -340,12 +362,12 @@
     function getServiceId() {
       return (document.getElementById("serviceId").value || localStorage.getItem("ark_service_id") || "20158246").trim();
     }
-    function getAllControlledInputs() {
-      return Array.from(document.querySelectorAll("[data-api]"));
+    function getControlled() {
+      return Array.from(document.querySelectorAll("[data-sec][data-key]"));
     }
     function collectState() {
       const obj = {};
-      for (const el of getAllControlledInputs()) {
+      for (const el of getControlled()) {
         obj[el.id] = el.type === "checkbox" ? el.checked : el.value;
       }
       return obj;
@@ -405,38 +427,31 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.message || text.slice(0, 160)}`);
       return data;
     }
-    function flattenObj(obj, out = {}) {
-      if (!obj || typeof obj !== "object") return out;
-      for (const [k, v] of Object.entries(obj)) {
-        if (v && typeof v === "object" && !Array.isArray(v)) flattenObj(v, out);
-        else out[k.toLowerCase().replace(/[^a-z0-9]/g, "")] = v;
-      }
-      return out;
-    }
     function mapLiveSettings(payload) {
-      const flat = flattenObj(payload?.data || payload || {});
-      let mappedCount = 0;
-      for (const el of getAllControlledInputs()) {
-        const apiKey = (el.dataset.api || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-        const idKey = el.id.toLowerCase().replace(/[^a-z0-9]/g, "");
-        const aliases = [apiKey, idKey];
-        if (el.id === "serverName") aliases.push("servername", "sessionname");
-        if (el.id === "welcomeMessage") aliases.push("motd", "welcomemessage");
-        if (el.id === "serverRegion") aliases.push("region");
-        const found = aliases.map(k => flat[k]).find(v => v !== undefined && v !== null && String(v) !== "");
-        if (found !== undefined) {
-          if (el.type === "checkbox") el.checked = Boolean(found === true || String(found).toLowerCase() === "true" || String(found) === "1");
-          else el.value = String(found);
-          mappedCount++;
+      const root = payload?.data?.settings || payload?.settings || payload?.data || {};
+      let mapped = 0;
+      for (const el of getControlled()) {
+        const sec = el.dataset.sec;
+        const key = el.dataset.key;
+        const val = root?.[sec]?.[key];
+        if (val === undefined || val === null) continue;
+        if (el.type === "checkbox") {
+          el.checked = String(val).toLowerCase() === "true" || val === true;
+        } else {
+          el.value = String(val);
         }
+        mapped++;
       }
-      return mappedCount;
+      return mapped;
     }
     async function syncLive() {
       saveDrafts();
       document.getElementById("statusText").textContent = "Syncing...";
       try {
-        const srv = await api("/gameservers");
+        const [srv, cfg] = await Promise.all([
+          api("/gameservers"),
+          api("/gameservers/settings")
+        ]);
         const gs = srv?.data?.gameserver || {};
         document.getElementById("stPlayers").textContent = gs.query?.player_current ?? "-";
         document.getElementById("stSlots").textContent = gs.slots ?? "-";
@@ -444,33 +459,33 @@
         document.getElementById("statusText").textContent = `Online • ${gs.status || "synced"}`;
         document.getElementById("statusDot").classList.add("ok");
 
-        let cfg = null;
-        try {
-          cfg = await api("/gameservers/settings");
-        } catch (e1) {
-          try { cfg = await api("/gameservers/config"); } catch (e2) { cfg = srv; }
-        }
-        document.getElementById("rawSettingsJson").value = JSON.stringify(cfg?.data || cfg, null, 2);
+        const raw = cfg?.data || cfg;
+        document.getElementById("rawSettingsJson").value = JSON.stringify(raw, null, 2);
         const mapped = mapLiveSettings(cfg);
         saveDrafts();
-        log(`Synced ${getServiceId()} (${mapped} fields matched from API).`);
+        log(`Synced ${getServiceId()} (${mapped} fields mapped).`);
       } catch (e) {
         document.getElementById("statusText").textContent = "Sync failed";
         document.getElementById("statusDot").classList.remove("ok");
         log("Sync error: " + e.message);
       }
     }
+    function formatVal(el) {
+      if (el.type === "checkbox") return el.checked ? "true" : "false";
+      return el.value;
+    }
     async function saveOne(id) {
       saveDrafts();
       const el = document.getElementById(id);
       if (!el) return;
-      const key = el.dataset.api || id;
-      const value = el.type === "checkbox" ? el.checked : el.value;
+      const sec = el.dataset.sec;
+      const key = el.dataset.key;
+      const body = { settings: { [sec]: { [key]: formatVal(el) } } };
       try {
-        await api("/gameservers/settings", "POST", { category: "general", key, value });
-        log(`Saved & pushed ${key}.`);
+        await api("/gameservers/settings", "POST", body);
+        log(`Saved & pushed ${sec}.${key}.`);
       } catch (e) {
-        log(`Saved ${key} locally; API push failed: ${e.message}`);
+        log(`Saved ${sec}.${key} locally; API error: ${e.message}`);
       }
     }
     async function powerAction(action, force = false) {
@@ -484,21 +499,25 @@
     async function pushRawJson() {
       try {
         const parsed = JSON.parse(document.getElementById("rawSettingsJson").value);
-        await api("/gameservers/settings", "POST", parsed);
+        const payload = parsed.settings ? parsed : { settings: parsed };
+        await api("/gameservers/settings", "POST", payload);
         log("Pushed raw settings JSON.");
       } catch (e) { log("Raw JSON push error: " + e.message); }
     }
     async function pushAll() {
       saveDrafts();
-      const general = {};
-      for (const el of getAllControlledInputs()) {
-        const key = el.dataset.api || el.id;
-        const val = el.type === "checkbox" ? el.checked : el.value;
-        if (val !== "" && val !== undefined) general[key] = val;
+      const settings = {};
+      for (const el of getControlled()) {
+        const sec = el.dataset.sec;
+        const key = el.dataset.key;
+        const val = formatVal(el);
+        if (el.type !== "checkbox" && val === "") continue;
+        if (!settings[sec]) settings[sec] = {};
+        settings[sec][key] = val;
       }
       try {
-        await api("/gameservers/settings", "POST", { general });
-        log("Pushed all non-empty settings.");
+        await api("/gameservers/settings", "POST", { settings });
+        log("Pushed all settings to Nitrado.");
       } catch (e) { log("Push All error: " + e.message); }
     }
 
@@ -508,10 +527,11 @@
       document.getElementById("serverIdLabel").textContent = sid;
       document.getElementById("proxyUrl").value = localStorage.getItem("ark_proxy") || DEFAULT_PROXY;
       document.getElementById("nitradoToken").value = localStorage.getItem("ark_token") || "";
+      const savedLang = localStorage.getItem("ark_lang") || "en";
+      document.getElementById("langSelect").value = savedLang;
+      applyLang(savedLang);
       try { applyState(JSON.parse(localStorage.getItem("sen_draft_" + sid) || "null")); } catch {}
-      for (const el of getAllControlledInputs()) {
-        el.addEventListener("change", saveDrafts);
-      }
+      for (const el of getControlled()) el.addEventListener("change", saveDrafts);
     })();
   </script>
 </body>
